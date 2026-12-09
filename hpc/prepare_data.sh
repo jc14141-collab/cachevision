@@ -15,7 +15,9 @@ if [ ! -f workloads/pilot.json ]; then
 fi
 
 echo "-- prefetching images and model weights"
-python scripts/prefetch.py --workload workloads/pilot.json --coco-dir "$COCO_DIR"
+python scripts/prefetch.py --workload workloads/pilot.json --coco-dir "$COCO_DIR" \
+  --models IDEA-Research/grounding-dino-base IDEA-Research/grounding-dino-tiny facebook/sam2.1-hiera-large \
+           Qwen/Qwen2.5-3B-Instruct
 
 echo "-- mock self-test"
 python tests/test_baselines.py

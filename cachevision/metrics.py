@@ -9,9 +9,13 @@ from typing import Callable, Dict
 import numpy as np
 
 # Stages timed by the executor. "turn_total" wraps the whole turn.
-STAGES = ("detect", "sam_encode", "sam_feature_load", "sam_decode", "cpu_ops", "turn_total")
-COUNTERS = ("detect_calls", "detect_hits", "sam_encode_calls", "sam_feature_hits",
-            "sam_decode_calls", "sam_decode_boxes", "segment_hits")
+# detect = GroundingDINO forward after the image backbone (or the whole forward when the backbone
+# is not cached separately); hash = content hashing (D only); tier_transfer = GPU<->CPU cache moves.
+STAGES = ("detect_backbone", "detect", "detect_post", "sam_encode", "sam_feature_load", "sam_decode",
+          "cpu_ops", "hash", "tier_transfer", "turn_total")
+COUNTERS = ("detect_calls", "detect_hits", "raw_detect_hits", "detect_backbone_calls", "detect_backbone_hits",
+            "sam_encode_calls", "sam_feature_hits", "sam_decode_calls", "sam_decode_boxes", "segment_hits",
+            "mask_hits", "invalidated")
 
 
 class Recorder:
@@ -19,6 +23,7 @@ class Recorder:
         self.sync = sync
         self.ms: Dict[str, float] = defaultdict(float)
         self.counts: Dict[str, int] = defaultdict(int)
+        self.last_ms = 0.0          # duration of the most recent timed block (used as recompute cost)
 
     @contextmanager
     def timed(self, stage: str):
@@ -28,7 +33,8 @@ class Recorder:
             yield
         finally:
             self.sync()
-            self.ms[stage] += (time.perf_counter() - t0) * 1000.0
+            self.last_ms = (time.perf_counter() - t0) * 1000.0
+            self.ms[stage] += self.last_ms
 
     def inc(self, name: str, n: int = 1) -> None:
         self.counts[name] += n
