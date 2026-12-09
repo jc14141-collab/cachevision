@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CacheVision 原理图解</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical explainer for two students, clear and exact
+   IDEA a weather-style chart of a computation graph: nodes light up hot when recomputed, cool when reused
+   PICTURE the live dependency graph across four turns, switchable between methods A–D, with running call tallies
+   COLOUR navy ground in both themes; hot #e8452c = heavy recompute, yellow #f7e463 = cheap work, teal #4fc1c6 = reused
+   TYPE Red Hat Display 800 + Red Hat Text, Noto Sans SC for Chinese
+   LAYOUT title and finding across the top, controls, graph wide with tallies beside it; stacks below 1000px */
+:root{color-scheme:dark;--bg:#0b1433;--panel:#111c45;--line:#26336f;--ink:#eef1ff;--mute:#a3aedb;--hot:#e8452c;--warm:#f7e463;--cool:#4fc1c6;--blue:#3b4fd8}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Red Hat Text","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display","Noto Sans SC",sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,52px);font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800;margin-bottom:14px}
+h3{font-size:18px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:18px;color:var(--mute);margin-top:12px;max-width:62ch}
+.lede b{color:var(--ink)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px 18px;flex-wrap:wrap;padding:10px max(5vw,16px);font-size:14px}
+nav a{color:var(--mute);text-decoration:none;white-space:nowrap}
+nav a:hover{color:var(--ink)}
+.controls{display:grid;gap:14px;margin:26px 0 16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>span{font-size:14px;color:var(--mute);width:5.5em;flex:none}
+.chip{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-align:left}
+.chip small{display:block;color:var(--mute);font-size:13px}
+.chip:hover{border-color:var(--mute)}
+.chip:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed=true] small{color:#3a4470}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.stage{grid-template-columns:minmax(0,1fr) 300px}}
+.graph{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px}
+.scroll{overflow-x:auto}
+#dag{display:block;width:100%;min-width:820px;height:auto}
+#dag text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.node.run rect{animation:pulse .7s ease-out}
+@keyframes pulse{from{filter:brightness(1.6)}to{filter:none}}
+@media(prefers-reduced-motion:reduce){.node.run rect{animation:none}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);padding:8px 6px 2px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.side{display:grid;gap:16px;align-content:start}
+.note{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--warm);border-radius:12px;padding:14px 16px}
+.note h3{font-size:16px}
+.note p{margin:0;font-size:15px}
+.tally{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tally h3{font-size:16px;margin-bottom:2px}
+.tally .sub{font-size:13px;color:var(--mute);margin-bottom:10px}
+.bar{display:grid;grid-template-columns:2.2em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bar .t{height:12px;border-radius:6px;background:#1b275a;overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:6px;transition:width .35s}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar.sel{font-weight:700}
+.fine{font-size:13px;color:var(--mute);margin-top:10px}
+.alt{background:#0e1a40}
+.two{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card.no{border-color:#5a2a2a}
+.card .flow{font-family:"Red Hat Display","Noto Sans SC",sans-serif;font-weight:700;font-size:17px;margin:8px 0 10px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;margin-bottom:8px}
+.costs{display:grid;gap:12px;margin-top:8px}
+.cost{display:grid;grid-template-columns:11em minmax(0,1fr);gap:4px 16px;align-items:center}
+.cost .m{font-weight:700}
+.cost .m small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.cost .t{height:16px;border-radius:8px;background:#1b275a}
+.cost .t i{display:block;height:100%;border-radius:8px}
+@media(max-width:600px){.cost{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:14px}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.me td{background:rgba(79,193,198,.08)}
+.grid4{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+ol.steps{margin:0;padding-left:1.3em;display:grid;gap:10px}
+.quote{font-family:"Red Hat Display","Noto Sans SC",sans-serif;font-size:clamp(20px,2.4vw,26px);font-weight:700;line-height:1.35;border-left:4px solid var(--cool);padding-left:18px;margin:0 0 18px;max-width:46ch}
+@media(max-width:600px){table{font-size:13px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);flex:none}.row>span{width:100%}}
+</style>
+</head>
+<body>
+<nav><div class="wrap scroll">
+<a href="#graph">依赖图演示</a><a href="#notgen">它不是生图</a><a href="#cost">成本在哪</a><a href="#methods">四种执行方式</a><a href="#rules">失效规则</a><a href="#tradeoff">代价与权衡</a><a href="#exp">实验设计</a><a href="#sum">总结</a>
+</div></nav>
+
+<header class="band" id="graph"><div class="wrap">
+<h1>CacheVision：多轮看图对话里，只重算变了的部分</h1>
+<p class="lede">这个项目<b>不生成图片</b>。它让模型在一张已有的照片里找物体、抠轮廓、筛选计数，优化的是<b>多轮对话中重复的 GPU 计算</b>。下面选一轮对话、选一种执行方式，看哪些计算被重做、哪些被复用。</p>
+
+<div class="controls">
+<div class="row" id="turns"><span>对话轮次</span></div>
+<div class="row" id="methods-row"><span>执行方式</span></div>
+</div>
+
+<div class="stage">
+<div class="graph">
+<div class="scroll"><svg id="dag" viewBox="0 0 960 450" role="img" aria-label="计算依赖图：图片流向 SAM2 编码和按类别拆分的检测节点，再流向每个对象的分割节点、筛选和结果。颜色显示所选方式在所选轮次中哪些节点被重算、哪些被复用。"></svg></div>
+<div class="legend"><span><i style="background:var(--hot)"></i>重计算（检测、图像编码）</span><span><i style="background:var(--warm)"></i>轻计算（解码、筛选）</span><span><i style="background:rgba(79,193,198,.25);border:2px solid var(--cool)"></i>复用缓存</span><span><i style="border:2px dashed #46528a"></i>本轮还不存在</span></div>
+</div>
+<div class="side">
+<div class="note"><h3 id="note-h"></h3><p id="note-p"></p></div>
+<div class="tally"><h3>重计算次数（检测 + 编码）</h3><div class="sub" id="tally-sub"></div><div id="heavy"></div>
+<h3 style="margin-top:14px">SAM2 解码次数</h3><div id="light"></div>
+<p class="fine">示例场景：一张图里有 4 个人（其中 1 个被挡住，阈值调低后才检出）和 1 只狗。数字是这个示例中的调用次数，不是实测耗时。</p></div>
+</div>
+</div>
+</div></header>
+
+<section class="band alt" id="notgen"><div class="wrap">
+<h2>先纠正一个误解：它是“看懂图”，不是“生成图”</h2>
+<div class="two">
+<div class="card no"><span class="tag" style="background:#3a1f2a;color:#ffb3a6">不是这个</span><h3>扩散模型生图</h3>
+<div class="flow">一段文字 → 随机噪声 → 逐步去噪 → 一张新图片</div>
+<p>VAE、UNet、去噪步数都属于这一类。本项目完全不涉及。</p></div>
+<div class="card"><span class="tag" style="background:#173c46;color:var(--cool)">是这个</span><h3>CacheVision：视觉理解智能体</h3>
+<div class="flow">已有照片 + 一句话 → 方框 → 轮廓 → 筛选 / 计数</div>
+<p>三个现成的预训练模型：小型 LLM 把话翻译成结构化指令，GroundingDINO 按文字找方框，SAM2 按方框抠出精确轮廓（mask）。不训练、不改模型结构，只优化<b>怎么调用它们</b>。</p></div>
+</div>
+</div></section>
+
+<section class="band" id="cost"><div class="wrap">
+<h2>成本集中在少数几个步骤，而它们只依赖少数输入</h2>
+<p>要优化先找钱花在哪。条形长度为相对量级示意，等第 5 课在 A100 上实测后再换成真实数字。</p>
+<div class="costs" id="costs"></div>
+<p style="margin-top:18px">关键观察：最贵的 SAM2 图像编码<b>只依赖图片</b>。只要图片没变，它的结果就一直有效。整个项目就是把这种“谁依赖谁”的关系系统地利用起来。</p>
+</div></section>
+
+<section class="band alt" id="methods"><div class="wrap">
+<h2>四种执行方式：复用的粒度越细，省得越多</h2>
+<p>A、B、C 是 baseline，D 是你们要做的方法。关键要证明 D 比 C 好；C 已经很强，D 的优势只在“部分变化”的轮次出现。</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>方式</th><th>做法</th><th>复用了什么</th><th>局限</th><th>示例重计算</th><th>示例解码</th></tr></thead>
+<tbody id="mtable"></tbody></table></div>
+<div class="two" style="margin-top:22px">
+<div class="card"><h3>C 的原理：记忆化（memoization）</h3><p>相同的函数、相同的输入，必然得到相同的输出。所以记下每次调用的“输入 → 输出”，下次输入完全一样就直接返回。弱点是<b>粒度粗</b>：输入只要有一点不同就整体失效，“person”变成“person . dog”时，人也跟着重新检测。</p></div>
+<div class="card"><h3>D 的原理：依赖图 + 选择性失效</h3><p>把计算拆成小节点（每个类别、每个对象一个），记下谁依赖谁。用户改了什么，就顺着箭头只把下游节点标记为“需要重算”。和 Excel 一样：改一个单元格，只重算引用它的格子。</p></div>
+</div>
+</div></section>
+
+<section class="band" id="rules"><div class="wrap">
+<h2>失效规则：每个节点的缓存 key 决定它何时作废</h2>
+<p>缓存 key = <code>(图片, 模型版本, 操作, 参数, 上游节点)</code>。任何一项变了，这个节点作废，它下游的节点也跟着作废。</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>用户改了什么</th><th>需要重算</th><th>可以复用</th></tr></thead>
+<tbody id="rtable"></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="tradeoff"><div class="wrap">
+<h2>优化不是免费的：报告里最能体现深度的四个权衡</h2>
+<div class="grid4" id="trade"></div>
+</div></section>
+
+<section class="band" id="exp"><div class="wrap">
+<h2>实验设计：用同一份指令公平地比较 A、B、C、D</h2>
+<div class="two">
+<div><h3>步骤</h3><ol class="steps">
+<li><b>建测试集：</b>COCO 图片，每张 4 轮对话，覆盖筛选已有对象、加类别、改参数、换图。先 30 张，再扩到约 100 张，并分开开发集和测试集。</li>
+<li><b>控制变量：</b>四种方式收到完全相同的结构化指令，先不接 LLM，只比执行效率。最后单独测一遍接上 LLM 的完整流程。</li>
+<li><b>分开报告：</b>冷缓存（第一次）、热缓存（预热后）、无复用三种情况。</li>
+<li><b>消融：</b>分别去掉“拆分节点”“缓存”“失效判断”，看各自贡献多少。</li>
+<li><b>选做：</b>缓存容量有限时该丢什么，与 LRU 比较。</li>
+</ol></div>
+<div><h3>指标</h3>
+<div class="card" style="margin-bottom:14px"><span class="tag" style="background:#3a1f2a;color:#ffb3a6">快不快</span><p style="margin:0">模型调用次数、GPU 时间、端到端延迟、峰值显存、CPU/GPU 缓存占用，以及规划、缓存管理、数据搬运的开销。</p></div>
+<div class="card"><span class="tag" style="background:#173c46;color:var(--cool)">对不对</span><p style="margin:0">与 A（全部重算）结果的一致性；与 COCO 人工标注比较的准确度（IoU）。</p></div>
+<p style="margin-top:14px"><b>预期：</b>D 相比 C 的优势集中在“加类别”“改阈值”这类部分变化的轮次；在完全相同或完全不同的轮次上两者接近。按轮次类型分开报告，比只报一个平均加速比更有说服力。</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="sum"><div class="wrap">
+<h2>一句话总结</h2>
+<p class="quote">不改模型，改“怎么调用模型”：把多轮视觉对话拆成带依赖关系的小节点，只重算受影响的部分，并保证结果与全部重算一致。</p>
+<div class="two">
+<div class="card"><h3>和你熟悉的扩散模型类比</h3><p>DeepCache 一类加速方法发现，相邻去噪步骤之间的高层特征几乎不变，于是复用上一步的特征。CacheVision 是同样的思路换了一个维度：<b>相邻对话轮次</b>之间的计算高度重叠，所以复用上一轮的结果。</p></div>
+<div class="card"><h3>在 Efficient AI 课程里的位置</h3><p>量化、剪枝、蒸馏让<b>每一次</b>模型调用更便宜；CacheVision 让<b>不必要的</b>调用根本不发生。两者互补，可以叠加使用。</p></div>
+</div>
+</div></section>
+
+<script>
+{
+const TURNS=[
+ {say:"把所有人分割出来",tag:"第 1 轮"},
+ {say:"阈值调低一点，有人被挡住了",tag:"第 2 轮"},
+ {say:"再加上狗",tag:"第 3 轮"},
+ {say:"只保留左边两个人和狗",tag:"第 4 轮"}];
+const METHODS=[
+ {k:"A",name:"全部重算"},{k:"B",name:"SAM2 特征缓存"},{k:"C",name:"B + 精确结果缓存"},{k:"D",name:"依赖图（你们的方法）"}];
+const N={img:{x:75,y:225,l:"图片",w:110},enc:{x:285,y:95,l:"SAM2 编码",w:140},dp:{x:285,y:225,l:"检测 · 人",w:140},dd:{x:285,y:355,l:"检测 · 狗",w:140},
+ p1:{x:520,y:55,l:"分割 · 人1",w:120},p2:{x:520,y:135,l:"分割 · 人2",w:120},p3:{x:520,y:215,l:"分割 · 人3",w:120},p4:{x:520,y:295,l:"分割 · 人4",w:120},d1:{x:520,y:385,l:"分割 · 狗1",w:120},
+ flt:{x:730,y:225,l:"筛选",w:100},out:{x:885,y:225,l:"结果",w:100}};
+const E=[["img","enc"],["img","dp","文字 person"],["img","dd","文字 dog"],["enc","p1"],["enc","p2"],["enc","p3"],["enc","p4"],["enc","d1"],
+ ["dp","p1"],["dp","p2"],["dp","p3"],["dp","p4"],["dd","d1"],["p1","flt"],["p2","flt"],["p3","flt"],["p4","flt"],["d1","flt"],["p1","out"],["p2","out"],["p3","out"],["p4","out"],["d1","out"],["flt","out"]];
+const HEAVY=new Set(["enc","dp","dd"]);
+const SEGS=["p1","p2","p3","p4","d1"];
+const exists=t=>{const s=new Set(["img","enc","dp","p1","p2","p3","out"]);if(t>=1)s.add("p4");if(t>=2){s.add("dd");s.add("d1")}if(t>=3)s.add("flt");return s};
+// status of a node: run | reuse | none
+function status(m,t,id){
+ const ex=exists(t);if(!ex.has(id))return "none";
+ if(id==="img"||id==="out")return "io";
+ if(id==="flt")return "run";
+ if(t===0)return "run";
+ if(m==="A")return "run";
+ if(m==="B")return id==="enc"?"reuse":"run";
+ if(m==="C"){if(t===3)return "reuse";return id==="enc"?"reuse":"run"}
+ // D
+ if(t===1&&id==="p4")return "run";
+ if(t===2&&(id==="dd"||id==="d1"))return "run";
+ return "reuse";
+}
+function counts(m,t){
+ const ex=exists(t);let heavy=0,light=0;
+ if(status(m,t,"enc")==="run")heavy++;
+ const dets=["dp","dd"].filter(d=>ex.has(d)&&status(m,t,d)==="run");
+ heavy+=m==="D"?dets.length:(dets.length?1:0);
+ light=SEGS.filter(s=>ex.has(s)&&status(m,t,s)==="run").length;
+ return {heavy,light};
+}
+const TAGS={"D-1-dp":"只重筛阈值","C-2-dp":"联合重跑","C-2-dd":"联合重跑","B-2-dp":"联合重跑","B-2-dd":"联合重跑","A-2-dp":"联合重跑","A-2-dd":"联合重跑","B-3-dp":"联合重跑","B-3-dd":"联合重跑","A-3-dp":"联合重跑","A-3-dd":"联合重跑"};
+const NOTES={
+ A:["从头跑：检测人、编码图片、抠出 3 个人。","阈值变了，整条流水线从头再跑一遍，连没变的图像编码也重做。","再从头跑一遍：联合检测“person . dog”、重新编码、抠 5 个对象。","只是筛选，仍然把所有模型重跑一遍。"],
+ B:["第一次运行，把 SAM2 图像编码的结果存下来。","图像编码复用了；但检测和全部解码仍然重跑。","编码复用；联合检测“person . dog”整体重跑。","编码复用；检测和解码还是重跑，尽管什么都没变。"],
+ C:["第一次运行，把每次调用的“输入 → 输出”都记下来。","阈值参数变了，检测的输入不同，缓存未命中：检测和 4 次解码全部重跑。","文字从“person”变成“person . dog”，作为整体是新输入，人也跟着重新检测。","检测和分割的输入与上一轮完全相同，命中缓存，只跑筛选。"],
+ D:["第一次运行：每个类别、每个对象都是独立节点，全部计算并记下依赖关系。","检测节点缓存了阈值过滤前的全部候选框，只需重新筛选，不跑模型；新检出的人 4 解码一次。","人的节点不受影响，全部复用；只新算“检测 · 狗”和狗的轮廓。","上游全部有效，只跑筛选。和 C 一样，这一轮两者打平。"]};
+let T=2,M="D";
+const $=id=>document.getElementById(id);
+const COL={run:"var(--hot)",light:"var(--warm)",reuse:"rgba(79,193,198,.22)",io:"#1f2b5e",none:"transparent"};
+function draw(){
+ const svg=$("dag"),ex=exists(T);let h="";
+ h+='<defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#5d6aa6"/></marker><marker id="arh" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#e8452c"/></marker></defs>';
+ for(const [a,b,lab] of E){
+  if(a==="p1"||a==="p2"||a==="p3"||a==="p4"||a==="d1"){if(ex.has("flt")?b==="out":b==="flt")continue}
+  const A=N[a],B=N[b],on=ex.has(a)&&ex.has(b),st=status(M,T,b);
+  const x1=A.x+A.w/2,x2=B.x-B.w/2-4,mx=(x1+x2)/2,hot=on&&st==="run";
+  const faint=a==="enc";
+  h+=`<path d="M${x1} ${A.y}C${mx} ${A.y} ${mx} ${B.y} ${x2} ${B.y}" fill="none" stroke="${hot?"#e8452c":"#5d6aa6"}" stroke-opacity="${on?(faint&&!hot?.35:.85):.15}" stroke-width="${hot?2.2:1.4}" ${on?`marker-end="url(#${hot?"arh":"ar"})"`:""} ${on?"":'stroke-dasharray="4 4"'}/>`;
+  if(lab&&on)h+=`<text x="${mx}" y="${(A.y+B.y)/2-8}" text-anchor="middle" font-size="13" fill="#a3aedb">${lab}</text>`;
+ }
+ h+=`<text x="${N.enc.x+N.enc.w/2+16}" y="${N.enc.y-20}" font-size="13" fill="#a3aedb">图像特征 → 每个分割</text>`;
+ for(const id in N){
+  const n=N[id],st=status(M,T,id),cheap=st==="run"&&!HEAVY.has(id);
+  const fill=st==="run"?(cheap?COL.light:COL.run):COL[st];
+  const stroke=st==="reuse"?"#4fc1c6":st==="none"?"#46528a":st==="io"?"#5d6aa6":"none";
+  const ink=st==="run"&&cheap?"#1a1a10":st==="none"?"#5d6aa6":"#eef1ff";
+  const sub=st==="run"?(TAGS[`${M}-${T}-${id}`]||(HEAVY.has(id)?"重计算":"计算")):st==="reuse"?(TAGS[`${M}-${T}-${id}`]||"复用"):st==="none"?"本轮不存在":"";
+  h+=`<g class="node ${st==="run"?"run":""}"><rect x="${n.x-n.w/2}" y="${n.y-26}" width="${n.w}" height="52" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2" ${st==="none"?'stroke-dasharray="5 4"':""}/>`;
+  h+=`<text x="${n.x}" y="${sub?n.y-3:n.y+5}" text-anchor="middle" font-size="16" font-weight="700" fill="${ink}" style="stroke:${fill==="transparent"?"var(--panel)":fill}">${n.l}</text>`;
+  if(sub)h+=`<text x="${n.x}" y="${n.y+16}" text-anchor="middle" font-size="12.5" fill="${ink}" style="stroke:${fill==="transparent"?"var(--panel)":fill};stroke-width:0">${sub}</text>`;
+  h+="</g>";
+ }
+ svg.innerHTML=h;
+}
+function tallies(){
+ const tot=METHODS.map(m=>{let hv=0,lt=0;for(let t=0;t<=T;t++){const c=counts(m.k,t);hv+=c.heavy;lt+=c.light}return {k:m.k,hv,lt}});
+ const maxH=Math.max(...tot.map(x=>x.hv),1),maxL=Math.max(...tot.map(x=>x.lt),1);
+ const row=(x,v,max,c)=>`<div class="bar ${x.k===M?"sel":""}"><span>${x.k}</span><span class="t"><i style="width:${v/max*100}%;background:${x.k===M?c:"#4a568f"}"></i></span><span class="v">${v} 次</span></div>`;
+ $("heavy").innerHTML=tot.map(x=>row(x,x.hv,maxH,"var(--hot)")).join("");
+ $("light").innerHTML=tot.map(x=>row(x,x.lt,maxL,"var(--warm)")).join("");
+ $("tally-sub").textContent=`第 1 轮到第 ${T+1} 轮累计`;
+}
+function render(){
+ document.querySelectorAll("#turns .chip").forEach((b,i)=>b.setAttribute("aria-pressed",i===T));
+ document.querySelectorAll("#methods-row .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===M));
+ const m=METHODS.find(x=>x.k===M),c=counts(M,T);
+ $("note-h").textContent=`${m.k} · ${m.name}，${TURNS[T].tag}：本轮重计算 ${c.heavy} 次，解码 ${c.light} 次`;
+ $("note-p").textContent=NOTES[M][T];
+ draw();tallies();
+}
+$("turns").insertAdjacentHTML("beforeend",TURNS.map((t,i)=>`<button class="chip" data-i="${i}" aria-pressed="false">${t.tag}<small>“${t.say}”</small></button>`).join(""));
+$("methods-row").insertAdjacentHTML("beforeend",METHODS.map(m=>`<button class="chip" data-k="${m.k}" aria-pressed="false"><b>${m.k}</b> ${m.name}</button>`).join(""));
+$("turns").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){T=+b.dataset.i;render()}});
+$("methods-row").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){M=b.dataset.k;render()}});
+document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,textarea"))return;if(e.key==="ArrowRight"&&T<3){T++;render()}if(e.key==="ArrowLeft"&&T>0){T--;render()}});
+render();
+
+const COSTS=[
+ ["小型 LLM","把话翻译成指令；只依赖用户的话",40,"var(--blue)"],
+ ["GroundingDINO","按文字找方框；依赖图片 + 文字",75,"var(--hot)"],
+ ["SAM2 图像编码","把整张图编码成特征；只依赖图片",100,"var(--hot)"],
+ ["SAM2 解码","按一个框输出轮廓；依赖特征 + 框",8,"var(--warm)"],
+ ["筛选 / 计数","普通 Python 代码",2,"var(--cool)"]];
+$("costs").innerHTML=COSTS.map(c=>`<div class="cost"><div class="m">${c[0]}<small>${c[1]}</small></div><div class="t"><i style="width:${c[2]}%;background:${c[3]}"></i></div></div>`).join("");
+
+const tot=METHODS.map(m=>{let hv=0,lt=0;for(let t=0;t<4;t++){const c=counts(m.k,t);hv+=c.heavy;lt+=c.light}return [hv,lt]});
+const MT=[
+ ["每轮从头跑完所有模型","无","大量重复计算"],
+ ["同一张图的 SAM2 图像特征只算一次","SAM2 图像编码","检测和解码每轮都重跑"],
+ ["在 B 基础上，输入完全相同的调用直接返回旧结果","输入完全相同的整次调用","粒度粗：参数或类别列表有一点不同就整体失效"],
+ ["拆成按类别、按对象的节点，按依赖关系只让受影响的节点失效","所有没受影响的节点","拆分可能改变结果；首次运行要多跑；维护依赖图有开销"]];
+$("mtable").innerHTML=METHODS.map((m,i)=>`<tr class="${m.k==="D"?"me":""}"><td data-l="方式"><b>${m.k}</b> ${m.name}</td><td data-l="做法">${MT[i][0]}</td><td data-l="复用了什么">${MT[i][1]}</td><td data-l="局限">${MT[i][2]}</td><td class="n" data-l="示例重计算">${tot[i][0]}</td><td class="n" data-l="示例解码">${tot[i][1]}</td></tr>`).join("");
+
+const RULES=[
+ ["换了一张图","该图的全部节点","无；旧图的结果保留，切回来还能用"],
+ ["加一个类别","只算新类别的检测和分割","已有类别的全部结果"],
+ ["改检测阈值","若缓存了阈值前的全部候选框：只重新筛选，加上新出现对象的解码","全部模型计算"],
+ ["改筛选或计数条件","只有筛选和计数","全部模型计算"],
+ ["换了模型版本","全部","无"]];
+$("rtable").innerHTML=RULES.map(r=>`<tr><td data-l="改了什么"><b>${r[0]}</b></td><td data-l="需要重算">${r[1]}</td><td data-l="可以复用">${r[2]}</td></tr>`).join("");
+
+const TRADE=[
+ ["正确性","复用的结果必须和全部重算一致。陷阱：GroundingDINO 一起检测“person . dog”和分开检测再合并，结果不完全相同，因为文字之间会互相影响。拆分本身就可能改变结果，要测量并在报告里说明。"],
+ ["拆分有代价","第一次运行时，分开检测两个类别要跑两次模型，比一起跑一次慢。拆分只在之后发生部分变化时才划算。"],
+ ["内存","缓存要占空间，一张图的 SAM2 特征约十几 MB。图多、会话多时不可忽略；容量满了丢什么，就是选做的缓存淘汰策略。"],
+ ["管理开销","查缓存、维护依赖图、LLM 生成指令、CPU 与 GPU 之间搬数据都要时间，必须计入端到端延迟。"]];
+$("trade").innerHTML=TRADE.map(t=>`<div class="card"><h3>${t[0]}</h3><p style="margin:0">${t[1]}</p></div>`).join("");
+}
+</script>
+</body>
+</html>
