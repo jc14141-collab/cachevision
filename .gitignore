@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Run outputs (finished runs worth keeping go to experiments/)
+results/
+logs/*
+!logs/.gitkeep
+
+# Data and model caches (downloaded by scripts)
+data/
+hf_cache/
+pip_cache/
+miniforge3/
+tmp/
+
+# Archives and large binaries
+*.zip
+*.tar.gz
+*.pt
+*.pth
+*.safetensors
+*.pdf

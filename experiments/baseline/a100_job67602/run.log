@@ -1,0 +1,125 @@
+work root: /scratch/jc14141/cachevision
+python:    /scratch/jc14141/cachevision/miniforge3/envs/cv/bin/python
+Python 3.11.18
+job 67602 on b-19-183 at Wed Dec  9 00:08:32 UTC 2026
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+torch 2.14.1+cu126 gpu NVIDIA A100-SXM4-40GB
+preloaded 35 images in 0.7s
+Loading weights:   0%|          | 0/1182 [00:00<?, ?it/s]Loading weights:  12%|█▏        | 136/1182 [00:00<00:00, 1242.59it/s]Loading weights:  22%|██▏       | 261/1182 [00:00<00:01, 558.70it/s] Loading weights:  28%|██▊       | 336/1182 [00:00<00:01, 572.61it/s]Loading weights:  34%|███▍      | 404/1182 [00:00<00:01, 557.38it/s]Loading weights:  40%|████      | 474/1182 [00:00<00:01, 567.51it/s]Loading weights:  46%|████▌     | 542/1182 [00:00<00:01, 587.11it/s]Loading weights:  52%|█████▏    | 618/1182 [00:01<00:00, 632.97it/s]Loading weights:  59%|█████▊    | 693/1182 [00:01<00:00, 663.26it/s]Loading weights:  64%|██████▍   | 762/1182 [00:01<00:00, 660.88it/s]Loading weights:  70%|███████   | 830/1182 [00:01<00:00, 656.87it/s]Loading weights:  76%|███████▌  | 900/1182 [00:01<00:00, 654.92it/s]Loading weights:  82%|████████▏ | 967/1182 [00:01<00:00, 656.92it/s]Loading weights:  87%|████████▋ | 1034/1182 [00:01<00:00, 620.34it/s]Loading weights:  93%|█████████▎| 1097/1182 [00:01<00:00, 572.34it/s]Loading weights:  98%|█████████▊| 1157/1182 [00:01<00:00, 559.79it/s]Loading weights: 100%|██████████| 1182/1182 [00:01<00:00, 619.48it/s]
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/transformers/models/grounding_dino/processing_grounding_dino.py:95: FutureWarning: The key `labels` is will return integer ids in `GroundingDinoProcessor.post_process_grounded_object_detection` output since v4.51.0. Use `text_labels` instead to retrieve string object names.
+  warnings.warn(self.message, FutureWarning)
+device=cuda detector=IDEA-Research/grounding-dino-base@unknown segmenter=facebook/sam2.1-hiera-large
+  A s000 done
+  A s001 done
+  A s002 done
+  A s003 done
+  A s004 done
+  A s005 done
+  A s006 done
+  A s007 done
+  A s008 done
+  A s009 done
+  A s010 done
+  A s011 done
+  A s012 done
+  A s013 done
+  A s014 done
+  A s015 done
+  A s016 done
+  A s017 done
+  A s018 done
+  A s019 done
+  A s020 done
+  A s021 done
+  A s022 done
+  A s023 done
+  A s024 done
+  A s025 done
+  A s026 done
+  A s027 done
+  A s028 done
+  A s029 done
+method A: 30 sessions in 27.4s
+  B s000 done
+  B s001 done
+  B s002 done
+  B s003 done
+  B s004 done
+  B s005 done
+  B s006 done
+  B s007 done
+  B s008 done
+  B s009 done
+  B s010 done
+  B s011 done
+  B s012 done
+  B s013 done
+  B s014 done
+  B s015 done
+  B s016 done
+  B s017 done
+  B s018 done
+  B s019 done
+  B s020 done
+  B s021 done
+  B s022 done
+  B s023 done
+  B s024 done
+  B s025 done
+  B s026 done
+  B s027 done
+  B s028 done
+  B s029 done
+method B: 30 sessions in 24.3s
+  C s000 done
+  C s001 done
+  C s002 done
+  C s003 done
+  C s004 done
+  C s005 done
+  C s006 done
+  C s007 done
+  C s008 done
+  C s009 done
+  C s010 done
+  C s011 done
+  C s012 done
+  C s013 done
+  C s014 done
+  C s015 done
+  C s016 done
+  C s017 done
+  C s018 done
+  C s019 done
+  C s020 done
+  C s021 done
+  C s022 done
+  C s023 done
+  C s024 done
+  C s025 done
+  C s026 done
+  C s027 done
+  C s028 done
+  C s029 done
+method C: 30 sessions in 16.9s
+
+method   detect   encode   decode  dec_boxes     total_ms    speedup  identical
+A           120      115      115        621      26826.8      1.00x    100.0%
+B           120       40      115        621      23740.5      1.13x    100.0%
+C            80       40       74        392      16369.0      1.64x    100.0%
+
+mean latency per turn kind (ms)
+kind                   A         B         C
+add_category       227.5     187.5     188.2
+count              225.8     186.1       0.8
+filter             222.1     185.3       0.3
+initial            219.2     215.6     216.5
+switch_back        224.4     186.8       1.0
+switch_image       224.3     224.0     224.5
+threshold          223.9     197.3     195.7
+
+wrote /scratch/jc14141/cachevision/results/pilot_67602/turns.csv and summary.json
+results in /scratch/jc14141/cachevision/results/pilot_67602

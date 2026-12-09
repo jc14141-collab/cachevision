@@ -1,0 +1,8 @@
+numpy
+pillow
+torch>=2.5.1
+torchvision
+transformers>=4.40
+accelerate
+# SAM2 is installed separately (see README):
+#   SAM2_BUILD_CUDA=0 pip install --no-build-isolation "git+https://github.com/facebookresearch/sam2.git"
