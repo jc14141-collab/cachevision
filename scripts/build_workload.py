@@ -8,11 +8,14 @@ Usage:
     # synthetic workload for testing without COCO
     python scripts/build_workload.py --synthetic 12 --out workloads/synthetic.json
 
-Each image gets one 4-turn session from one of three templates (rotating):
+Each image gets one 4-turn session from one of the templates (rotating):
 
     filter     : segment all c1 -> keep 2 leftmost c1 -> add c2 -> count
     threshold  : segment all c1 -> lower threshold -> add c2 -> keep 3 most confident
     switch     : segment all c1 -> add c2 -> same request on another image -> back, keep 2 leftmost c1 + all c2
+    edit       : segment all c1 -> add c2 -> [image brightened in place] same request -> keep 2 leftmost c1 + all c2
+    model      : segment all c1 -> add c2 -> [detector replaced] same request -> lower threshold
+                 (optional, --templates ...,model; needs a second detector, see run_baselines --gdino-alt)
 
 Every turn stores the natural-language request and the complete plan for that turn.
 """
@@ -30,7 +33,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from cachevision.plan import Plan  # noqa: E402
 
 BT, BT_LOW, TT = 0.35, 0.25, 0.25
-TEMPLATES = ("filter", "threshold", "switch")
+TEMPLATES = ("filter", "threshold", "switch", "edit")
+ALL_TEMPLATES = TEMPLATES + ("model",)
 
 
 # --------------------------------------------------------------------------- plan builders
@@ -102,12 +106,32 @@ def make_session(sid: str, split: str, template: str, img: str, c1: str, c2: str
             ("switch_back", f"Go back to the first image and keep only the 2 leftmost {c1} plus every {c2}.",
              keep_left(img, c1, 2, [c2])),
         ]
+    elif template == "edit":
+        both = seg_all(img, [c1, c2])
+        turns = [
+            ("initial", f"Segment every {c1} in the image.", seg_all(img, [c1])),
+            ("add_category", f"Also segment every {c2}.", both),
+            ("edit_image", "(The image was brightened.) Segment them again.", both,
+             [{"kind": "edit_image", "image": img, "edit": "brightness"}]),
+            ("filter", f"Keep only the 2 leftmost {c1} plus every {c2}.", keep_left(img, c1, 2, [c2])),
+        ]
+    elif template == "model":
+        both = seg_all(img, [c1, c2])
+        turns = [
+            ("initial", f"Segment every {c1} in the image.", seg_all(img, [c1])),
+            ("add_category", f"Also segment every {c2}.", both),
+            ("model_change", "(The detector was replaced.) Segment them again.", both,
+             [{"kind": "set_detector", "model": "alt"}]),
+            ("threshold", f"Lower the detection threshold a little.", seg_all(img, [c1, c2], BT_LOW)),
+        ]
     else:
         raise ValueError(template)
-    for _, _, p in turns:
+    turns = [t if len(t) == 4 else t + ([],) for t in turns]
+    for _, _, p, _ in turns:
         Plan.from_dict(p)  # validate
     return {"id": sid, "split": split, "template": template, "image": img, "categories": [c1, c2],
-            "turns": [{"kind": k, "text": t, "plan": p} for k, t, p in turns]}
+            "turns": [dict({"kind": k, "text": t, "plan": p}, **({"events": e} if e else {}))
+                      for k, t, p, e in turns]}
 
 
 # --------------------------------------------------------------------------- COCO selection
@@ -151,7 +175,7 @@ def build_coco(args) -> List[dict]:
     sessions = []
     for i, img_id in enumerate(chosen):
         c1, c2 = pick_categories(pool[img_id])
-        template = TEMPLATES[i % len(TEMPLATES)]
+        template = args.templates[i % len(args.templates)]
         img2 = None
         if template == "switch":
             partners = [j for j in ids if j != img_id and pool[j][c1] > 0 and pool[j][c2] > 0]
@@ -162,10 +186,10 @@ def build_coco(args) -> List[dict]:
     return sessions
 
 
-def build_synthetic(n: int) -> List[dict]:
+def build_synthetic(n: int, templates=ALL_TEMPLATES) -> List[dict]:
     cats = [("person", "dog"), ("car", "person"), ("chair", "cup"), ("bird", "boat")]
-    return [make_session(f"s{i:03d}", "dev", TEMPLATES[i % 3], f"synthetic:{i}", *cats[i % len(cats)],
-                         f"synthetic:{1000 + i}") for i in range(n)]
+    return [make_session(f"s{i:03d}", "dev", templates[i % len(templates)], f"synthetic:{i}",
+                         *cats[i % len(cats)], f"synthetic:{1000 + i}") for i in range(n)]
 
 
 def main() -> None:
@@ -178,17 +202,24 @@ def main() -> None:
     ap.add_argument("--min-area", type=float, default=32 * 32, help="ignore tinier objects when choosing images")
     ap.add_argument("--min-objects", type=int, default=3)
     ap.add_argument("--max-objects", type=int, default=15)
+    ap.add_argument("--templates", default=",".join(TEMPLATES),
+                    help=f"comma-separated, rotated over images; available: {','.join(ALL_TEMPLATES)}")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
+    args.templates = [t.strip() for t in args.templates.split(",") if t.strip()]
+    for t in args.templates:
+        if t not in ALL_TEMPLATES:
+            ap.error(f"unknown template {t}")
 
     if args.synthetic:
-        sessions = build_synthetic(args.synthetic)
+        sessions = build_synthetic(args.synthetic, args.templates)
         meta = {"source": "synthetic", "n_sessions": len(sessions)}
     else:
         if not args.ann:
             ap.error("--ann is required unless --synthetic is given")
         sessions = build_coco(args)
         meta = {"source": "coco_val2017", "seed": args.seed, "n_sessions": len(sessions),
+                "templates": args.templates,
                 "box_threshold": BT, "box_threshold_low": BT_LOW, "text_threshold": TT}
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:

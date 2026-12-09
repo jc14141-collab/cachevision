@@ -5,6 +5,11 @@ The executor only talks to these interfaces:
     Detector.version                     -> str, part of every cache key
     Detector.detect(image, categories, box_threshold, text_threshold)
                                           -> boxes (N,4) float32 xyxy, scores (N,), labels [str]
+      detect() is split at its cacheable boundaries (detect == post(raw(image, cats, backbone(image)))):
+    Detector.backbone(image)              -> image-only features (Swin encoder + preprocessed pixels)
+    Detector.raw(image, categories, bb)   -> pre-threshold output of the joint-prompt forward pass;
+                                             reuses bb if given, else computes it internally
+    Detector.post(raw, box_threshold, text_threshold) -> same as detect()
 
     Segmenter.version                    -> str
     Segmenter.encode(image)               -> features   (expensive; also loads them as "current")
@@ -76,28 +81,66 @@ class GroundingDINODetector:
         self.model = AutoModelForZeroShotObjectDetection.from_pretrained(model_id, revision=revision)
         self.model = self.model.to(device).eval()
         self.version = f"{model_id}@{revision or _hf_revision(self.model)}"
+        # The image encoder (Swin) does not depend on the text. Patch its forward so cached
+        # features can be injected; everything after it (text encoder, fusion, decoder) still runs.
+        bb = self.model.model.backbone
+        self._enc = bb.conv_encoder if hasattr(bb, "conv_encoder") else bb
+        self._enc_forward = self._enc.forward
+        self._override = None
 
-    def detect(self, image: np.ndarray, categories: Sequence[str], box_threshold: float,
-               text_threshold: float) -> DetectOut:
+        def patched(*a, **k):
+            if self._override is not None:
+                return self._override
+            return self._enc_forward(*a, **k)
+
+        self._enc.forward = patched
+
+    def _pixels(self, image: np.ndarray):
         from PIL import Image
+        p = self.processor.image_processor(images=Image.fromarray(image), return_tensors="pt")
+        return p["pixel_values"].to(self.device), p["pixel_mask"].to(self.device)
 
+    def backbone(self, image: np.ndarray) -> Any:
+        pv, pm = self._pixels(image)
+        with self._torch.inference_mode():
+            out = self._enc_forward(pv, pm)
+        return {"pv": pv, "pm": pm, "out": out}
+
+    def raw(self, image: np.ndarray, categories: Sequence[str], bb: Any = None) -> Any:
         torch = self._torch
-        pil = Image.fromarray(image)
+        if bb is None:
+            pv, pm = self._pixels(image)
+        else:
+            pv, pm = bb["pv"], bb["pm"]
         text = " . ".join(c.lower() for c in categories) + " ."
-        inputs = self.processor(images=pil, text=text, return_tensors="pt").to(self.device)
-        with torch.inference_mode():
-            outputs = self.model(**inputs)
-        kw = dict(text_threshold=text_threshold, target_sizes=[(pil.height, pil.width)])
+        tok = self.processor.tokenizer(text, return_tensors="pt").to(self.device)
+        self._override = None if bb is None else bb["out"]
+        try:
+            with torch.inference_mode():
+                outputs = self.model(pixel_values=pv, pixel_mask=pm, **tok)
+        finally:
+            self._override = None
+        return {"logits": outputs.logits.detach().cpu(), "pred_boxes": outputs.pred_boxes.detach().cpu(),
+                "input_ids": tok["input_ids"].detach().cpu(), "hw": (image.shape[0], image.shape[1])}
+
+    def post(self, raw: Any, box_threshold: float, text_threshold: float) -> DetectOut:
+        from types import SimpleNamespace
+        outputs = SimpleNamespace(logits=raw["logits"], pred_boxes=raw["pred_boxes"])
+        kw = dict(text_threshold=text_threshold, target_sizes=[raw["hw"]])
         try:  # newer transformers renamed box_threshold -> threshold
             res = self.processor.post_process_grounded_object_detection(
-                outputs, inputs.input_ids, threshold=box_threshold, **kw)[0]
+                outputs, raw["input_ids"], threshold=box_threshold, **kw)[0]
         except TypeError:
             res = self.processor.post_process_grounded_object_detection(
-                outputs, inputs.input_ids, box_threshold=box_threshold, **kw)[0]
+                outputs, raw["input_ids"], box_threshold=box_threshold, **kw)[0]
         labels = res.get("text_labels", res.get("labels"))
         return (res["boxes"].float().cpu().numpy().astype(np.float32),
                 res["scores"].float().cpu().numpy().astype(np.float32),
                 [str(l) for l in labels])
+
+    def detect(self, image: np.ndarray, categories: Sequence[str], box_threshold: float,
+               text_threshold: float) -> DetectOut:
+        return self.post(self.raw(image, categories), box_threshold, text_threshold)
 
 
 # --------------------------------------------------------------------------- SAM2
@@ -134,9 +177,27 @@ class SAM2Segmenter:
         p._is_batch = False
 
     def decode(self, boxes: np.ndarray) -> np.ndarray:
+        """Mask decoding runs in fp32 (the encoder may run in reduced precision). Under fp16/bf16
+        autocast the decoder's output depends slightly on which boxes share a batch, so decoding
+        only the new boxes (D's per-box reuse) would differ from decoding all boxes (A) by a few
+        pixels. In fp32 the result per box is independent of the batch. The decoder is small, so
+        the extra cost is a few milliseconds."""
+        torch = self._torch
         boxes = np.asarray(boxes, dtype=np.float32).reshape(-1, 4)
-        with self._torch.inference_mode(), _autocast(self.device):
-            masks, _, _ = self.predictor.predict(box=boxes, multimask_output=False)
+        p = self.predictor
+        feats = p._features
+        p._features = {"image_embed": feats["image_embed"].float(),
+                       "high_res_feats": [f.float() for f in feats["high_res_feats"]]}
+        # Ampere+ GPUs (A100, L4) run fp32 convs/matmuls as TF32 by default, which also makes
+        # the output depend on the batch; force true fp32 for the (small) decoder.
+        tf32 = (torch.backends.cudnn.allow_tf32, torch.backends.cuda.matmul.allow_tf32)
+        torch.backends.cudnn.allow_tf32 = torch.backends.cuda.matmul.allow_tf32 = False
+        try:
+            with torch.inference_mode():
+                masks, _, _ = p.predict(box=boxes, multimask_output=False)
+        finally:
+            p._features = feats
+            torch.backends.cudnn.allow_tf32, torch.backends.cuda.matmul.allow_tf32 = tf32
         h, w = masks.shape[-2:]
         return masks.reshape(-1, h, w).astype(bool)
 
@@ -147,22 +208,34 @@ def _seed(*parts: Any) -> int:
 
 
 class MockDetector:
-    """Each (image, category) gets 1-5 fixed fake boxes; scores decide what passes the threshold."""
+    """Each (image, category) gets 1-5 fixed fake boxes; scores decide what passes the threshold.
 
-    version = "mock-gdino"
+    Latency is split like the real model: ~20% image backbone, ~80% the rest.
+    Different `version`s give different boxes (used to test model changes)."""
 
-    def __init__(self, latency_s: float = 0.0):
+    def __init__(self, latency_s: float = 0.0, version: str = "mock-gdino"):
         self.latency_s = latency_s
+        self.version = version
 
-    def detect(self, image: np.ndarray, categories: Sequence[str], box_threshold: float,
-               text_threshold: float) -> DetectOut:
+    @staticmethod
+    def _img_key(image: np.ndarray) -> int:
+        return int(image[0, 0, 0]) * 256 + int(image[0, 0, 1])  # mock images encode their id here
+
+    def backbone(self, image: np.ndarray) -> Any:
         if self.latency_s:
-            time.sleep(self.latency_s)
+            time.sleep(0.2 * self.latency_s)
+        # ~8 MB, roughly the size of the real backbone output
+        return {"img": self._img_key(image), "v": self.version, "feat": np.zeros(4 * 2**20, np.float16)}
+
+    def raw(self, image: np.ndarray, categories: Sequence[str], bb: Any = None) -> Any:
+        if bb is None:
+            bb = self.backbone(image)
+        if self.latency_s:
+            time.sleep(0.8 * self.latency_s)
         h, w = image.shape[:2]
-        img_key = int(image[0, 0, 0]) * 256 + int(image[0, 0, 1])  # mock images encode their id here
         boxes, scores, labels = [], [], []
-        for c in categories:
-            rng = np.random.default_rng(_seed(img_key, c))
+        for c in categories:   # stale features (other image/model) give stale results, as in the real model
+            rng = np.random.default_rng(_seed(bb["img"], c, bb["v"]))
             n = int(rng.integers(1, 6))
             x1 = rng.uniform(0, w * 0.8, n)
             y1 = rng.uniform(0, h * 0.8, n)
@@ -170,11 +243,19 @@ class MockDetector:
             bh = rng.uniform(h * 0.05, h * 0.2, n)
             sc = rng.uniform(0.15, 0.95, n)
             for i in range(n):
-                if sc[i] >= box_threshold:
-                    boxes.append([x1[i], y1[i], min(w, x1[i] + bw[i]), min(h, y1[i] + bh[i])])
-                    scores.append(sc[i])
-                    labels.append(c)
-        return (np.asarray(boxes, np.float32).reshape(-1, 4), np.asarray(scores, np.float32), labels)
+                boxes.append([x1[i], y1[i], min(w, x1[i] + bw[i]), min(h, y1[i] + bh[i])])
+                scores.append(sc[i])
+                labels.append(c)
+        return {"boxes": np.asarray(boxes, np.float32).reshape(-1, 4), "scores": np.asarray(scores, np.float32),
+                "labels": labels}
+
+    def post(self, raw: Any, box_threshold: float, text_threshold: float) -> DetectOut:
+        keep = [i for i, sc in enumerate(raw["scores"]) if sc >= box_threshold]
+        return (raw["boxes"][keep].reshape(-1, 4), raw["scores"][keep], [raw["labels"][i] for i in keep])
+
+    def detect(self, image: np.ndarray, categories: Sequence[str], box_threshold: float,
+               text_threshold: float) -> DetectOut:
+        return self.post(self.raw(image, categories), box_threshold, text_threshold)
 
 
 class MockSegmenter:
@@ -186,15 +267,19 @@ class MockSegmenter:
         self.encode_latency_s = encode_latency_s
         self.decode_latency_s = decode_latency_s
         self._hw = None
+        self._salt = 0
 
     def encode(self, image: np.ndarray) -> Any:
         if self.encode_latency_s:
             time.sleep(self.encode_latency_s)
         self._hw = image.shape[:2]
-        return {"hw": self._hw, "embed": np.zeros((256, 64, 64), np.float16)}
+        self._salt = int(image[0, 0, 2]) % 3     # content-dependent detail, so stale features show up
+        # ~10 MB, the size of real SAM2-large features in bf16
+        return {"hw": self._hw, "salt": self._salt, "embed": np.zeros(5 * 2**20, np.float16)}
 
     def load_features(self, features: Any) -> None:
         self._hw = features["hw"]
+        self._salt = features["salt"]
 
     def decode(self, boxes: np.ndarray) -> np.ndarray:
         assert self._hw is not None, "decode() called before encode()/load_features()"
@@ -204,5 +289,5 @@ class MockSegmenter:
         h, w = self._hw
         masks = np.zeros((len(boxes), h, w), bool)
         for i, (x1, y1, x2, y2) in enumerate(boxes):
-            masks[i, int(y1):int(np.ceil(y2)), int(x1):int(np.ceil(x2))] = True
+            masks[i, int(y1) + self._salt:int(np.ceil(y2)), int(x1):int(np.ceil(x2))] = True
         return masks

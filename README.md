@@ -6,16 +6,23 @@
 
 - 任务表与进度：[`docs/TASKS.md`](docs/TASKS.md)
 - HPC 运行说明：[`docs/hpc_run_spec.md`](docs/hpc_run_spec.md)
-- 已有结果：[`experiments/`](experiments/)。A100 上 B 的加速比为 1.13×，C 为 1.64×，两者都与 A 100% 一致。
+- 已有结果：[`experiments/`](experiments/)。
+  - A100（旧 3 模板任务集，A/B/C）：B 1.13×，C 1.64×，都与 A 100% 一致。
+  - T4（5 模板任务集，7 种方法，2026-12-09）：D 1.99×，与 A 100% 一致；C 2.03× 但编辑轮次返回过期结果。详见 [`experiments/README.md`](experiments/README.md)。
 
 | 方式 | 特征缓存 | 精确结果缓存 | 复用了什么 |
 |---|---|---|---|
 | A | 关 | 关 | 什么都不复用，每轮从头跑完整个 plan |
-| B | 开 | 关 | 同一张图的 SAM2 图像编码结果 |
+| B | 开 | 关 | 同一张图的 SAM2 图像编码结果和 GroundingDINO 骨干特征 |
 | C | 开 | 开 | B，再加上输入完全相同的整次工具调用 |
-| D | 待做 | | 细粒度节点 + 依赖失效 |
+| Coarse | 开 | 开 | C，图片编辑或换模型时整体清空缓存 |
+| D | 开 | 按节点 | CacheVision：内容哈希 key、检测拆 raw/阈值、按框缓存 mask、依赖级联失效 |
+| D-nosplit | 开 | 按节点 | 消融：D 去掉 raw/阈值拆分 |
+| D-noperbox | 开 | 按节点 | 消融：D 去掉按框缓存 mask |
 
-三种方式共用同一个 executor，只靠开关区分。所以它们的模型调用、计时、数据读取完全相同，差异只来自缓存策略。
+> 合并后的方法定义、最新结果和待办见 [`docs/HANDOFF.md`](docs/HANDOFF.md)。注意合并版的 B 还缓存 GroundingDINO 骨干特征；用 `--sam2-only-features` 复现旧版 B。
+
+所有方式共用同一个 executor，只靠开关区分。所以它们的模型调用、计时、数据读取完全相同，差异只来自缓存策略。
 
 ## 目录
 
@@ -26,11 +33,13 @@ cachevision/
   models.py     GroundingDINO、SAM2 的封装，以及不需要 GPU 的 mock 版本
   images.py     图片读取（COCO id → 数组），运行前全部预加载
   cache.py      缓存：key 生成、命中统计、内存占用
-  executor.py   执行器，METHODS 里定义 A/B/C 的开关
+  executor.py   执行器，METHODS 里定义 A/B/C/Coarse/D 及消融的开关
+  planner.py    LLM 规划器（Qwen2.5-3B，few-shot）；端到端实验暂未纳入结果
   metrics.py    计时（带 GPU 同步）、计数、与 A 结果的一致性比较
 scripts/
   build_workload.py   从 COCO 标注生成多轮任务；也能生成假数据
-  run_baselines.py    运行 A/B/C，输出 turns.csv 和 summary.json
+  run_baselines.py    运行各方法（含容量/淘汰实验），输出 turns.csv 和 summary.json
+  run_e2e.py          LLM 规划 + 执行的端到端实验
 tests/
   test_baselines.py   用 mock 模型检查调用次数和结果一致性
 workloads/
@@ -40,6 +49,7 @@ hpc/                  NYU HPC 的环境配置脚本和 Slurm 作业脚本
 notebooks/
   01_visual_basics.ipynb    入门教程：检测、分割、计时、缓存（输出已清空）
   02_run_baselines.ipynb    在 Colab 上运行 baseline
+  03_run_all_methods_colab.ipynb  在 Colab 上跑全部方法、检查一致性、容量实验（结果自动存到 Drive）
 experiments/          已完成实验的 summary.json、turns.csv 和日志（新的运行默认写到 results/，不纳入版本管理）
 docs/                 任务表、HPC 运行说明、原理讲解页面
 ```

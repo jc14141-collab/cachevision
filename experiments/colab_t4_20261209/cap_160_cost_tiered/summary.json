@@ -1,0 +1,252 @@
+{
+ "methods": {
+  "A": {
+   "detect_calls": 120.0,
+   "detect_hits": 0.0,
+   "raw_detect_hits": 0.0,
+   "detect_backbone_calls": 0.0,
+   "detect_backbone_hits": 0.0,
+   "sam_encode_calls": 116.0,
+   "sam_feature_hits": 0.0,
+   "sam_decode_calls": 116.0,
+   "sam_decode_boxes": 605.0,
+   "segment_hits": 0.0,
+   "mask_hits": 0.0,
+   "invalidated": 0.0,
+   "evictions": 0.0,
+   "demotions": 0.0,
+   "promotions": 0.0,
+   "detect_backbone_ms": 0.0,
+   "detect_ms": 80161.014,
+   "detect_post_ms": 225.951,
+   "sam_encode_ms": 29065.693,
+   "sam_feature_load_ms": 0.0,
+   "sam_decode_ms": 3533.261,
+   "cpu_ops_ms": 23.092,
+   "hash_ms": 0.0,
+   "tier_transfer_ms": 0.0,
+   "turn_total_ms": 113068.837,
+   "turns": 120,
+   "mean_turn_ms": 942.24,
+   "max_cache_bytes": 0,
+   "identical_turns_pct": 100.0,
+   "mean_min_iou": 1.0,
+   "stale_turns_pct": 0.0,
+   "by_kind": {
+    "add_category": {
+     "turns": 30,
+     "mean_turn_ms": 982.417,
+     "detect_calls": 30,
+     "sam_encode_calls": 30,
+     "sam_decode_boxes": 182,
+     "stale_pct": 0.0
+    },
+    "count": {
+     "turns": 6,
+     "mean_turn_ms": 1008.094,
+     "detect_calls": 6,
+     "sam_encode_calls": 6,
+     "sam_decode_boxes": 42,
+     "stale_pct": 0.0
+    },
+    "edit_image": {
+     "turns": 6,
+     "mean_turn_ms": 969.105,
+     "detect_calls": 6,
+     "sam_encode_calls": 6,
+     "sam_decode_boxes": 30,
+     "stale_pct": 0.0
+    },
+    "filter": {
+     "turns": 18,
+     "mean_turn_ms": 966.243,
+     "detect_calls": 18,
+     "sam_encode_calls": 18,
+     "sam_decode_boxes": 99,
+     "stale_pct": 0.0
+    },
+    "initial": {
+     "turns": 30,
+     "mean_turn_ms": 921.872,
+     "detect_calls": 30,
+     "sam_encode_calls": 26,
+     "sam_decode_boxes": 76,
+     "stale_pct": 0.0
+    },
+    "model_change": {
+     "turns": 6,
+     "mean_turn_ms": 799.372,
+     "detect_calls": 6,
+     "sam_encode_calls": 6,
+     "sam_decode_boxes": 35,
+     "stale_pct": 0.0
+    },
+    "switch_back": {
+     "turns": 6,
+     "mean_turn_ms": 950.505,
+     "detect_calls": 6,
+     "sam_encode_calls": 6,
+     "sam_decode_boxes": 29,
+     "stale_pct": 0.0
+    },
+    "switch_image": {
+     "turns": 6,
+     "mean_turn_ms": 951.581,
+     "detect_calls": 6,
+     "sam_encode_calls": 6,
+     "sam_decode_boxes": 25,
+     "stale_pct": 0.0
+    },
+    "threshold": {
+     "turns": 12,
+     "mean_turn_ms": 872.989,
+     "detect_calls": 12,
+     "sam_encode_calls": 12,
+     "sam_decode_boxes": 87,
+     "stale_pct": 0.0
+    }
+   }
+  },
+  "D": {
+   "detect_calls": 94.0,
+   "detect_hits": 14.0,
+   "raw_detect_hits": 12.0,
+   "detect_backbone_calls": 73.0,
+   "detect_backbone_hits": 21.0,
+   "sam_encode_calls": 39.0,
+   "sam_feature_hits": 44.0,
+   "sam_decode_calls": 83.0,
+   "sam_decode_boxes": 378.0,
+   "segment_hits": 33.0,
+   "mask_hits": 227.0,
+   "invalidated": 290.0,
+   "evictions": 0.0,
+   "demotions": 111.0,
+   "promotions": 26.0,
+   "detect_backbone_ms": 20216.299,
+   "detect_ms": 35151.355,
+   "detect_post_ms": 188.556,
+   "sam_encode_ms": 9933.877,
+   "sam_feature_load_ms": 0.663,
+   "sam_decode_ms": 2074.18,
+   "cpu_ops_ms": 19.242,
+   "hash_ms": 65.517,
+   "tier_transfer_ms": 1320.43,
+   "turn_total_ms": 69121.534,
+   "turns": 120,
+   "mean_turn_ms": 576.013,
+   "max_cache_bytes": 2117664872,
+   "identical_turns_pct": 100.0,
+   "mean_min_iou": 1.0,
+   "stale_turns_pct": 0.0,
+   "by_kind": {
+    "add_category": {
+     "turns": 30,
+     "mean_turn_ms": 518.762,
+     "detect_calls": 30,
+     "sam_encode_calls": 1,
+     "sam_decode_boxes": 173,
+     "stale_pct": 0.0
+    },
+    "count": {
+     "turns": 6,
+     "mean_turn_ms": 221.01,
+     "detect_calls": 2,
+     "sam_encode_calls": 0,
+     "sam_decode_boxes": 0,
+     "stale_pct": 0.0
+    },
+    "edit_image": {
+     "turns": 6,
+     "mean_turn_ms": 960.12,
+     "detect_calls": 6,
+     "sam_encode_calls": 6,
+     "sam_decode_boxes": 30,
+     "stale_pct": 0.0
+    },
+    "filter": {
+     "turns": 18,
+     "mean_turn_ms": 293.052,
+     "detect_calls": 8,
+     "sam_encode_calls": 0,
+     "sam_decode_boxes": 0,
+     "stale_pct": 0.0
+    },
+    "initial": {
+     "turns": 30,
+     "mean_turn_ms": 928.689,
+     "detect_calls": 30,
+     "sam_encode_calls": 25,
+     "sam_decode_boxes": 76,
+     "stale_pct": 0.0
+    },
+    "model_change": {
+     "turns": 6,
+     "mean_turn_ms": 529.44,
+     "detect_calls": 6,
+     "sam_encode_calls": 0,
+     "sam_decode_boxes": 35,
+     "stale_pct": 0.0
+    },
+    "switch_back": {
+     "turns": 6,
+     "mean_turn_ms": 664.551,
+     "detect_calls": 6,
+     "sam_encode_calls": 0,
+     "sam_decode_boxes": 0,
+     "stale_pct": 0.0
+    },
+    "switch_image": {
+     "turns": 6,
+     "mean_turn_ms": 904.149,
+     "detect_calls": 6,
+     "sam_encode_calls": 5,
+     "sam_decode_boxes": 20,
+     "stale_pct": 0.0
+    },
+    "threshold": {
+     "turns": 12,
+     "mean_turn_ms": 62.287,
+     "detect_calls": 0,
+     "sam_encode_calls": 2,
+     "sam_decode_boxes": 44,
+     "stale_pct": 0.0
+    }
+   }
+  }
+ },
+ "run": {
+  "workload": "workloads/pilot5.json",
+  "meta": {
+   "source": "coco_val2017",
+   "seed": 0,
+   "n_sessions": 30,
+   "templates": [
+    "filter",
+    "threshold",
+    "switch",
+    "edit",
+    "model"
+   ],
+   "box_threshold": 0.35,
+   "box_threshold_low": 0.25,
+   "text_threshold": 0.25
+  },
+  "device": "cuda",
+  "detector": "IDEA-Research/grounding-dino-base@unknown",
+  "alt_detector": "IDEA-Research/grounding-dino-tiny@unknown",
+  "segmenter": "facebook/sam2.1-hiera-large",
+  "mock": false,
+  "share_cache": true,
+  "interleave": 6,
+  "feature_budget_mb": 160.0,
+  "cpu_budget_mb": 2000.0,
+  "eviction": "cost",
+  "tiered": true,
+  "sam2_only_features": false,
+  "warmup": 2,
+  "n_sessions": 30,
+  "python": "3.13.16",
+  "gpu": "Tesla T4"
+ }
+}

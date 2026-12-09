@@ -97,11 +97,18 @@ class Plan:
             raise ValueError(f"output {self.output!r} is not an op id")
 
 
+EVENT_KINDS = ("edit_image", "set_detector")
+
+
 @dataclass
 class Turn:
     text: str          # natural-language request (used later for LLM planning)
-    kind: str          # initial / filter / add_category / threshold / switch_image / count
+    kind: str          # initial / filter / add_category / threshold / switch_image / count / edit_image / ...
     plan: Plan
+    # World changes applied before the plan runs, e.g.
+    #   {"kind": "edit_image", "image": "coco:39769", "edit": "brightness"}   (same reference, new pixels)
+    #   {"kind": "set_detector", "model": "alt"}                                ("alt" / "main", set by the runner)
+    events: List[Dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass
@@ -118,11 +125,19 @@ def load_workload(path: str) -> Tuple[Dict[str, Any], List[Session]]:
         Session(
             id=s["id"],
             split=s.get("split", "dev"),
-            turns=[Turn(text=t["text"], kind=t["kind"], plan=Plan.from_dict(t["plan"])) for t in s["turns"]],
+            turns=[Turn(text=t["text"], kind=t["kind"], plan=Plan.from_dict(t["plan"]),
+                        events=_check_events(t.get("events", []))) for t in s["turns"]],
         )
         for s in data["sessions"]
     ]
     return data.get("meta", {}), sessions
+
+
+def _check_events(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    for e in events:
+        if e.get("kind") not in EVENT_KINDS:
+            raise ValueError(f"unknown event {e!r}")
+    return list(events)
 
 
 def images_in(sessions: List[Session]) -> List[str]:

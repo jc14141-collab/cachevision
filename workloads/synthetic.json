@@ -1,7 +1,7 @@
 {
  "meta": {
   "source": "synthetic",
-  "n_sessions": 12
+  "n_sessions": 15
  },
  "sessions": [
   {
@@ -515,7 +515,7 @@
   {
    "id": "s003",
    "split": "dev",
-   "template": "filter",
+   "template": "edit",
    "image": "synthetic:3",
    "categories": [
     "bird",
@@ -550,8 +550,8 @@
      }
     },
     {
-     "kind": "filter",
-     "text": "Keep only the 2 leftmost bird.",
+     "kind": "add_category",
+     "text": "Also segment every boat.",
      "plan": {
       "ops": [
        {
@@ -559,7 +559,8 @@
         "op": "detect",
         "image": "synthetic:3",
         "categories": [
-         "bird"
+         "bird",
+         "boat"
         ],
         "box_threshold": 0.35,
         "text_threshold": 0.25
@@ -571,24 +572,49 @@
         "inputs": [
          "det"
         ]
-       },
-       {
-        "id": "top",
-        "op": "top_k",
-        "k": 2,
-        "by": "x_min",
-        "order": "asc",
-        "inputs": [
-         "seg"
-        ]
        }
       ],
-      "output": "top"
+      "output": "seg"
      }
     },
     {
-     "kind": "add_category",
-     "text": "Also add every boat.",
+     "kind": "edit_image",
+     "text": "(The image was brightened.) Segment them again.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "synthetic:3",
+        "categories": [
+         "bird",
+         "boat"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "synthetic:3",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     },
+     "events": [
+      {
+       "kind": "edit_image",
+       "image": "synthetic:3",
+       "edit": "brightness"
+      }
+     ]
+    },
+    {
+     "kind": "filter",
+     "text": "Keep only the 2 leftmost bird plus every boat.",
      "plan": {
       "ops": [
        {
@@ -651,86 +677,13 @@
       ],
       "output": "all"
      }
-    },
-    {
-     "kind": "count",
-     "text": "How many objects are selected now?",
-     "plan": {
-      "ops": [
-       {
-        "id": "det",
-        "op": "detect",
-        "image": "synthetic:3",
-        "categories": [
-         "bird",
-         "boat"
-        ],
-        "box_threshold": 0.35,
-        "text_threshold": 0.25
-       },
-       {
-        "id": "seg",
-        "op": "segment",
-        "image": "synthetic:3",
-        "inputs": [
-         "det"
-        ]
-       },
-       {
-        "id": "sel_main",
-        "op": "select",
-        "labels": [
-         "bird"
-        ],
-        "inputs": [
-         "seg"
-        ]
-       },
-       {
-        "id": "top",
-        "op": "top_k",
-        "k": 2,
-        "by": "x_min",
-        "order": "asc",
-        "inputs": [
-         "sel_main"
-        ]
-       },
-       {
-        "id": "sel_extra",
-        "op": "select",
-        "labels": [
-         "boat"
-        ],
-        "inputs": [
-         "seg"
-        ]
-       },
-       {
-        "id": "all",
-        "op": "union",
-        "inputs": [
-         "top",
-         "sel_extra"
-        ]
-       },
-       {
-        "id": "n",
-        "op": "count",
-        "inputs": [
-         "all"
-        ]
-       }
-      ],
-      "output": "n"
-     }
     }
    ]
   },
   {
    "id": "s004",
    "split": "dev",
-   "template": "threshold",
+   "template": "model",
    "image": "synthetic:4",
    "categories": [
     "person",
@@ -765,33 +718,6 @@
      }
     },
     {
-     "kind": "threshold",
-     "text": "Lower the detection threshold a little; some person were missed.",
-     "plan": {
-      "ops": [
-       {
-        "id": "det",
-        "op": "detect",
-        "image": "synthetic:4",
-        "categories": [
-         "person"
-        ],
-        "box_threshold": 0.25,
-        "text_threshold": 0.25
-       },
-       {
-        "id": "seg",
-        "op": "segment",
-        "image": "synthetic:4",
-        "inputs": [
-         "det"
-        ]
-       }
-      ],
-      "output": "seg"
-     }
-    },
-    {
      "kind": "add_category",
      "text": "Also segment every dog.",
      "plan": {
@@ -804,7 +730,7 @@
          "person",
          "dog"
         ],
-        "box_threshold": 0.25,
+        "box_threshold": 0.35,
         "text_threshold": 0.25
        },
        {
@@ -820,8 +746,42 @@
      }
     },
     {
-     "kind": "filter",
-     "text": "Keep only the 3 most confident objects.",
+     "kind": "model_change",
+     "text": "(The detector was replaced.) Segment them again.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "synthetic:4",
+        "categories": [
+         "person",
+         "dog"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "synthetic:4",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     },
+     "events": [
+      {
+       "kind": "set_detector",
+       "model": "alt"
+      }
+     ]
+    },
+    {
+     "kind": "threshold",
+     "text": "Lower the detection threshold a little.",
      "plan": {
       "ops": [
        {
@@ -842,19 +802,9 @@
         "inputs": [
          "det"
         ]
-       },
-       {
-        "id": "best",
-        "op": "top_k",
-        "k": 3,
-        "by": "score",
-        "order": "desc",
-        "inputs": [
-         "seg"
-        ]
        }
       ],
-      "output": "best"
+      "output": "seg"
      }
     }
    ]
@@ -862,7 +812,7 @@
   {
    "id": "s005",
    "split": "dev",
-   "template": "switch",
+   "template": "filter",
    "image": "synthetic:5",
    "categories": [
     "car",
@@ -897,64 +847,45 @@
      }
     },
     {
+     "kind": "filter",
+     "text": "Keep only the 2 leftmost car.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "synthetic:5",
+        "categories": [
+         "car"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "synthetic:5",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "seg"
+        ]
+       }
+      ],
+      "output": "top"
+     }
+    },
+    {
      "kind": "add_category",
-     "text": "Also segment every person.",
-     "plan": {
-      "ops": [
-       {
-        "id": "det",
-        "op": "detect",
-        "image": "synthetic:5",
-        "categories": [
-         "car",
-         "person"
-        ],
-        "box_threshold": 0.35,
-        "text_threshold": 0.25
-       },
-       {
-        "id": "seg",
-        "op": "segment",
-        "image": "synthetic:5",
-        "inputs": [
-         "det"
-        ]
-       }
-      ],
-      "output": "seg"
-     }
-    },
-    {
-     "kind": "switch_image",
-     "text": "Do the same on another image.",
-     "plan": {
-      "ops": [
-       {
-        "id": "det",
-        "op": "detect",
-        "image": "synthetic:1005",
-        "categories": [
-         "car",
-         "person"
-        ],
-        "box_threshold": 0.35,
-        "text_threshold": 0.25
-       },
-       {
-        "id": "seg",
-        "op": "segment",
-        "image": "synthetic:1005",
-        "inputs": [
-         "det"
-        ]
-       }
-      ],
-      "output": "seg"
-     }
-    },
-    {
-     "kind": "switch_back",
-     "text": "Go back to the first image and keep only the 2 leftmost car plus every person.",
+     "text": "Also add every person.",
      "plan": {
       "ops": [
        {
@@ -1017,13 +948,86 @@
       ],
       "output": "all"
      }
+    },
+    {
+     "kind": "count",
+     "text": "How many objects are selected now?",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "synthetic:5",
+        "categories": [
+         "car",
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "synthetic:5",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "car"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "person"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       },
+       {
+        "id": "n",
+        "op": "count",
+        "inputs": [
+         "all"
+        ]
+       }
+      ],
+      "output": "n"
+     }
     }
    ]
   },
   {
    "id": "s006",
    "split": "dev",
-   "template": "filter",
+   "template": "threshold",
    "image": "synthetic:6",
    "categories": [
     "chair",
@@ -1058,8 +1062,8 @@
      }
     },
     {
-     "kind": "filter",
-     "text": "Keep only the 2 leftmost chair.",
+     "kind": "threshold",
+     "text": "Lower the detection threshold a little; some chair were missed.",
      "plan": {
       "ops": [
        {
@@ -1069,7 +1073,7 @@
         "categories": [
          "chair"
         ],
-        "box_threshold": 0.35,
+        "box_threshold": 0.25,
         "text_threshold": 0.25
        },
        {
@@ -1079,24 +1083,14 @@
         "inputs": [
          "det"
         ]
-       },
-       {
-        "id": "top",
-        "op": "top_k",
-        "k": 2,
-        "by": "x_min",
-        "order": "asc",
-        "inputs": [
-         "seg"
-        ]
        }
       ],
-      "output": "top"
+      "output": "seg"
      }
     },
     {
      "kind": "add_category",
-     "text": "Also add every cup.",
+     "text": "Also segment every cup.",
      "plan": {
       "ops": [
        {
@@ -1107,7 +1101,7 @@
          "chair",
          "cup"
         ],
-        "box_threshold": 0.35,
+        "box_threshold": 0.25,
         "text_threshold": 0.25
        },
        {
@@ -1117,52 +1111,14 @@
         "inputs": [
          "det"
         ]
-       },
-       {
-        "id": "sel_main",
-        "op": "select",
-        "labels": [
-         "chair"
-        ],
-        "inputs": [
-         "seg"
-        ]
-       },
-       {
-        "id": "top",
-        "op": "top_k",
-        "k": 2,
-        "by": "x_min",
-        "order": "asc",
-        "inputs": [
-         "sel_main"
-        ]
-       },
-       {
-        "id": "sel_extra",
-        "op": "select",
-        "labels": [
-         "cup"
-        ],
-        "inputs": [
-         "seg"
-        ]
-       },
-       {
-        "id": "all",
-        "op": "union",
-        "inputs": [
-         "top",
-         "sel_extra"
-        ]
        }
       ],
-      "output": "all"
+      "output": "seg"
      }
     },
     {
-     "kind": "count",
-     "text": "How many objects are selected now?",
+     "kind": "filter",
+     "text": "Keep only the 3 most confident objects.",
      "plan": {
       "ops": [
        {
@@ -1173,7 +1129,7 @@
          "chair",
          "cup"
         ],
-        "box_threshold": 0.35,
+        "box_threshold": 0.25,
         "text_threshold": 0.25
        },
        {
@@ -1185,52 +1141,17 @@
         ]
        },
        {
-        "id": "sel_main",
-        "op": "select",
-        "labels": [
-         "chair"
-        ],
-        "inputs": [
-         "seg"
-        ]
-       },
-       {
-        "id": "top",
+        "id": "best",
         "op": "top_k",
-        "k": 2,
-        "by": "x_min",
-        "order": "asc",
-        "inputs": [
-         "sel_main"
-        ]
-       },
-       {
-        "id": "sel_extra",
-        "op": "select",
-        "labels": [
-         "cup"
-        ],
+        "k": 3,
+        "by": "score",
+        "order": "desc",
         "inputs": [
          "seg"
-        ]
-       },
-       {
-        "id": "all",
-        "op": "union",
-        "inputs": [
-         "top",
-         "sel_extra"
-        ]
-       },
-       {
-        "id": "n",
-        "op": "count",
-        "inputs": [
-         "all"
         ]
        }
       ],
-      "output": "n"
+      "output": "best"
      }
     }
    ]
@@ -1238,7 +1159,7 @@
   {
    "id": "s007",
    "split": "dev",
-   "template": "threshold",
+   "template": "switch",
    "image": "synthetic:7",
    "categories": [
     "bird",
@@ -1273,33 +1194,6 @@
      }
     },
     {
-     "kind": "threshold",
-     "text": "Lower the detection threshold a little; some bird were missed.",
-     "plan": {
-      "ops": [
-       {
-        "id": "det",
-        "op": "detect",
-        "image": "synthetic:7",
-        "categories": [
-         "bird"
-        ],
-        "box_threshold": 0.25,
-        "text_threshold": 0.25
-       },
-       {
-        "id": "seg",
-        "op": "segment",
-        "image": "synthetic:7",
-        "inputs": [
-         "det"
-        ]
-       }
-      ],
-      "output": "seg"
-     }
-    },
-    {
      "kind": "add_category",
      "text": "Also segment every boat.",
      "plan": {
@@ -1312,7 +1206,7 @@
          "bird",
          "boat"
         ],
-        "box_threshold": 0.25,
+        "box_threshold": 0.35,
         "text_threshold": 0.25
        },
        {
@@ -1328,8 +1222,36 @@
      }
     },
     {
-     "kind": "filter",
-     "text": "Keep only the 3 most confident objects.",
+     "kind": "switch_image",
+     "text": "Do the same on another image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "synthetic:1007",
+        "categories": [
+         "bird",
+         "boat"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "synthetic:1007",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "switch_back",
+     "text": "Go back to the first image and keep only the 2 leftmost bird plus every boat.",
      "plan": {
       "ops": [
        {
@@ -1340,7 +1262,7 @@
          "bird",
          "boat"
         ],
-        "box_threshold": 0.25,
+        "box_threshold": 0.35,
         "text_threshold": 0.25
        },
        {
@@ -1352,17 +1274,45 @@
         ]
        },
        {
-        "id": "best",
-        "op": "top_k",
-        "k": 3,
-        "by": "score",
-        "order": "desc",
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "bird"
+        ],
         "inputs": [
          "seg"
         ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "boat"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
        }
       ],
-      "output": "best"
+      "output": "all"
      }
     }
    ]
@@ -1370,7 +1320,7 @@
   {
    "id": "s008",
    "split": "dev",
-   "template": "switch",
+   "template": "edit",
    "image": "synthetic:8",
    "categories": [
     "person",
@@ -1433,14 +1383,14 @@
      }
     },
     {
-     "kind": "switch_image",
-     "text": "Do the same on another image.",
+     "kind": "edit_image",
+     "text": "(The image was brightened.) Segment them again.",
      "plan": {
       "ops": [
        {
         "id": "det",
         "op": "detect",
-        "image": "synthetic:1008",
+        "image": "synthetic:8",
         "categories": [
          "person",
          "dog"
@@ -1451,18 +1401,25 @@
        {
         "id": "seg",
         "op": "segment",
-        "image": "synthetic:1008",
+        "image": "synthetic:8",
         "inputs": [
          "det"
         ]
        }
       ],
       "output": "seg"
-     }
+     },
+     "events": [
+      {
+       "kind": "edit_image",
+       "image": "synthetic:8",
+       "edit": "brightness"
+      }
+     ]
     },
     {
-     "kind": "switch_back",
-     "text": "Go back to the first image and keep only the 2 leftmost person plus every dog.",
+     "kind": "filter",
+     "text": "Keep only the 2 leftmost person plus every dog.",
      "plan": {
       "ops": [
        {
@@ -1531,7 +1488,7 @@
   {
    "id": "s009",
    "split": "dev",
-   "template": "filter",
+   "template": "model",
    "image": "synthetic:9",
    "categories": [
     "car",
@@ -1566,45 +1523,8 @@
      }
     },
     {
-     "kind": "filter",
-     "text": "Keep only the 2 leftmost car.",
-     "plan": {
-      "ops": [
-       {
-        "id": "det",
-        "op": "detect",
-        "image": "synthetic:9",
-        "categories": [
-         "car"
-        ],
-        "box_threshold": 0.35,
-        "text_threshold": 0.25
-       },
-       {
-        "id": "seg",
-        "op": "segment",
-        "image": "synthetic:9",
-        "inputs": [
-         "det"
-        ]
-       },
-       {
-        "id": "top",
-        "op": "top_k",
-        "k": 2,
-        "by": "x_min",
-        "order": "asc",
-        "inputs": [
-         "seg"
-        ]
-       }
-      ],
-      "output": "top"
-     }
-    },
-    {
      "kind": "add_category",
-     "text": "Also add every person.",
+     "text": "Also segment every person.",
      "plan": {
       "ops": [
        {
@@ -1625,52 +1545,14 @@
         "inputs": [
          "det"
         ]
-       },
-       {
-        "id": "sel_main",
-        "op": "select",
-        "labels": [
-         "car"
-        ],
-        "inputs": [
-         "seg"
-        ]
-       },
-       {
-        "id": "top",
-        "op": "top_k",
-        "k": 2,
-        "by": "x_min",
-        "order": "asc",
-        "inputs": [
-         "sel_main"
-        ]
-       },
-       {
-        "id": "sel_extra",
-        "op": "select",
-        "labels": [
-         "person"
-        ],
-        "inputs": [
-         "seg"
-        ]
-       },
-       {
-        "id": "all",
-        "op": "union",
-        "inputs": [
-         "top",
-         "sel_extra"
-        ]
        }
       ],
-      "output": "all"
+      "output": "seg"
      }
     },
     {
-     "kind": "count",
-     "text": "How many objects are selected now?",
+     "kind": "model_change",
+     "text": "(The detector was replaced.) Segment them again.",
      "plan": {
       "ops": [
        {
@@ -1691,54 +1573,43 @@
         "inputs": [
          "det"
         ]
-       },
+       }
+      ],
+      "output": "seg"
+     },
+     "events": [
+      {
+       "kind": "set_detector",
+       "model": "alt"
+      }
+     ]
+    },
+    {
+     "kind": "threshold",
+     "text": "Lower the detection threshold a little.",
+     "plan": {
+      "ops": [
        {
-        "id": "sel_main",
-        "op": "select",
-        "labels": [
-         "car"
-        ],
-        "inputs": [
-         "seg"
-        ]
-       },
-       {
-        "id": "top",
-        "op": "top_k",
-        "k": 2,
-        "by": "x_min",
-        "order": "asc",
-        "inputs": [
-         "sel_main"
-        ]
-       },
-       {
-        "id": "sel_extra",
-        "op": "select",
-        "labels": [
+        "id": "det",
+        "op": "detect",
+        "image": "synthetic:9",
+        "categories": [
+         "car",
          "person"
         ],
-        "inputs": [
-         "seg"
-        ]
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
        },
        {
-        "id": "all",
-        "op": "union",
+        "id": "seg",
+        "op": "segment",
+        "image": "synthetic:9",
         "inputs": [
-         "top",
-         "sel_extra"
-        ]
-       },
-       {
-        "id": "n",
-        "op": "count",
-        "inputs": [
-         "all"
+         "det"
         ]
        }
       ],
-      "output": "n"
+      "output": "seg"
      }
     }
    ]
@@ -1746,7 +1617,7 @@
   {
    "id": "s010",
    "split": "dev",
-   "template": "threshold",
+   "template": "filter",
    "image": "synthetic:10",
    "categories": [
     "chair",
@@ -1781,8 +1652,8 @@
      }
     },
     {
-     "kind": "threshold",
-     "text": "Lower the detection threshold a little; some chair were missed.",
+     "kind": "filter",
+     "text": "Keep only the 2 leftmost chair.",
      "plan": {
       "ops": [
        {
@@ -1792,63 +1663,7 @@
         "categories": [
          "chair"
         ],
-        "box_threshold": 0.25,
-        "text_threshold": 0.25
-       },
-       {
-        "id": "seg",
-        "op": "segment",
-        "image": "synthetic:10",
-        "inputs": [
-         "det"
-        ]
-       }
-      ],
-      "output": "seg"
-     }
-    },
-    {
-     "kind": "add_category",
-     "text": "Also segment every cup.",
-     "plan": {
-      "ops": [
-       {
-        "id": "det",
-        "op": "detect",
-        "image": "synthetic:10",
-        "categories": [
-         "chair",
-         "cup"
-        ],
-        "box_threshold": 0.25,
-        "text_threshold": 0.25
-       },
-       {
-        "id": "seg",
-        "op": "segment",
-        "image": "synthetic:10",
-        "inputs": [
-         "det"
-        ]
-       }
-      ],
-      "output": "seg"
-     }
-    },
-    {
-     "kind": "filter",
-     "text": "Keep only the 3 most confident objects.",
-     "plan": {
-      "ops": [
-       {
-        "id": "det",
-        "op": "detect",
-        "image": "synthetic:10",
-        "categories": [
-         "chair",
-         "cup"
-        ],
-        "box_threshold": 0.25,
+        "box_threshold": 0.35,
         "text_threshold": 0.25
        },
        {
@@ -1860,17 +1675,156 @@
         ]
        },
        {
-        "id": "best",
+        "id": "top",
         "op": "top_k",
-        "k": 3,
-        "by": "score",
-        "order": "desc",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
         "inputs": [
          "seg"
         ]
        }
       ],
-      "output": "best"
+      "output": "top"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also add every cup.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "synthetic:10",
+        "categories": [
+         "chair",
+         "cup"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "synthetic:10",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "chair"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "cup"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       }
+      ],
+      "output": "all"
+     }
+    },
+    {
+     "kind": "count",
+     "text": "How many objects are selected now?",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "synthetic:10",
+        "categories": [
+         "chair",
+         "cup"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "synthetic:10",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "chair"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "cup"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       },
+       {
+        "id": "n",
+        "op": "count",
+        "inputs": [
+         "all"
+        ]
+       }
+      ],
+      "output": "n"
      }
     }
    ]
@@ -1878,7 +1832,7 @@
   {
    "id": "s011",
    "split": "dev",
-   "template": "switch",
+   "template": "threshold",
    "image": "synthetic:11",
    "categories": [
     "bird",
@@ -1913,6 +1867,33 @@
      }
     },
     {
+     "kind": "threshold",
+     "text": "Lower the detection threshold a little; some bird were missed.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "synthetic:11",
+        "categories": [
+         "bird"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "synthetic:11",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
      "kind": "add_category",
      "text": "Also segment every boat.",
      "plan": {
@@ -1925,13 +1906,118 @@
          "bird",
          "boat"
         ],
-        "box_threshold": 0.35,
+        "box_threshold": 0.25,
         "text_threshold": 0.25
        },
        {
         "id": "seg",
         "op": "segment",
         "image": "synthetic:11",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "filter",
+     "text": "Keep only the 3 most confident objects.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "synthetic:11",
+        "categories": [
+         "bird",
+         "boat"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "synthetic:11",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "best",
+        "op": "top_k",
+        "k": 3,
+        "by": "score",
+        "order": "desc",
+        "inputs": [
+         "seg"
+        ]
+       }
+      ],
+      "output": "best"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s012",
+   "split": "dev",
+   "template": "switch",
+   "image": "synthetic:12",
+   "categories": [
+    "person",
+    "dog"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every person in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "synthetic:12",
+        "categories": [
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "synthetic:12",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every dog.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "synthetic:12",
+        "categories": [
+         "person",
+         "dog"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "synthetic:12",
         "inputs": [
          "det"
         ]
@@ -1948,10 +2034,10 @@
        {
         "id": "det",
         "op": "detect",
-        "image": "synthetic:1011",
+        "image": "synthetic:1012",
         "categories": [
-         "bird",
-         "boat"
+         "person",
+         "dog"
         ],
         "box_threshold": 0.35,
         "text_threshold": 0.25
@@ -1959,7 +2045,7 @@
        {
         "id": "seg",
         "op": "segment",
-        "image": "synthetic:1011",
+        "image": "synthetic:1012",
         "inputs": [
          "det"
         ]
@@ -1970,16 +2056,16 @@
     },
     {
      "kind": "switch_back",
-     "text": "Go back to the first image and keep only the 2 leftmost bird plus every boat.",
+     "text": "Go back to the first image and keep only the 2 leftmost person plus every dog.",
      "plan": {
       "ops": [
        {
         "id": "det",
         "op": "detect",
-        "image": "synthetic:11",
+        "image": "synthetic:12",
         "categories": [
-         "bird",
-         "boat"
+         "person",
+         "dog"
         ],
         "box_threshold": 0.35,
         "text_threshold": 0.25
@@ -1987,7 +2073,7 @@
        {
         "id": "seg",
         "op": "segment",
-        "image": "synthetic:11",
+        "image": "synthetic:12",
         "inputs": [
          "det"
         ]
@@ -1996,7 +2082,7 @@
         "id": "sel_main",
         "op": "select",
         "labels": [
-         "bird"
+         "person"
         ],
         "inputs": [
          "seg"
@@ -2016,7 +2102,7 @@
         "id": "sel_extra",
         "op": "select",
         "labels": [
-         "boat"
+         "dog"
         ],
         "inputs": [
          "seg"
@@ -2032,6 +2118,303 @@
        }
       ],
       "output": "all"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s013",
+   "split": "dev",
+   "template": "edit",
+   "image": "synthetic:13",
+   "categories": [
+    "car",
+    "person"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every car in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "synthetic:13",
+        "categories": [
+         "car"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "synthetic:13",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every person.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "synthetic:13",
+        "categories": [
+         "car",
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "synthetic:13",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "edit_image",
+     "text": "(The image was brightened.) Segment them again.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "synthetic:13",
+        "categories": [
+         "car",
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "synthetic:13",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     },
+     "events": [
+      {
+       "kind": "edit_image",
+       "image": "synthetic:13",
+       "edit": "brightness"
+      }
+     ]
+    },
+    {
+     "kind": "filter",
+     "text": "Keep only the 2 leftmost car plus every person.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "synthetic:13",
+        "categories": [
+         "car",
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "synthetic:13",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "car"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "person"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       }
+      ],
+      "output": "all"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s014",
+   "split": "dev",
+   "template": "model",
+   "image": "synthetic:14",
+   "categories": [
+    "chair",
+    "cup"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every chair in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "synthetic:14",
+        "categories": [
+         "chair"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "synthetic:14",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every cup.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "synthetic:14",
+        "categories": [
+         "chair",
+         "cup"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "synthetic:14",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "model_change",
+     "text": "(The detector was replaced.) Segment them again.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "synthetic:14",
+        "categories": [
+         "chair",
+         "cup"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "synthetic:14",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     },
+     "events": [
+      {
+       "kind": "set_detector",
+       "model": "alt"
+      }
+     ]
+    },
+    {
+     "kind": "threshold",
+     "text": "Lower the detection threshold a little.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "synthetic:14",
+        "categories": [
+         "chair",
+         "cup"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "synthetic:14",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
      }
     }
    ]
