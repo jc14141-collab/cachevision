@@ -231,6 +231,8 @@ def summarize(rows: List[Dict[str, Any]], methods: List[str]) -> Dict[str, Any]:
         tot["turns"] = len(rs)
         tot["mean_turn_ms"] = round(tot["turn_total_ms"] / max(len(rs), 1), 3)
         tot["max_cache_bytes"] = max((sum(v for k, v in r.items() if k.startswith("cache_")) for r in rs), default=0)
+        peaks = [float(r["peak_gpu_mem_mb"]) for r in rs if r.get("peak_gpu_mem_mb") not in ("", None)]
+        tot["peak_gpu_mem_mb"] = max(peaks) if peaks else None   # highest per-turn CUDA peak (models + caches)
         if rs and "agree_min_iou" in rs[0]:
             tot["identical_turns_pct"] = round(
                 100 * np.mean([r["agree_same_count"] == 1 and r["agree_min_iou"] >= 0.999 for r in rs]), 1)
