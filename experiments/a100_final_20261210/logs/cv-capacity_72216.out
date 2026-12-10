@@ -1,0 +1,386 @@
+work root: /scratch/jc14141/cachevision
+python:    /scratch/jc14141/cachevision/miniforge3/envs/cv/bin/python
+Python 3.11.18
+job 72216 on b-19-68 at Thu Dec 10 22:47:50 UTC 2026
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+workloads/main.json: 50 sessions in split 'test'
+== cap_40_lru  (22:47:56)
+preloaded 57 images in 0.9s
+Loading weights:   0%|          | 0/1182 [00:00<?, ?it/s]Loading weights:  13%|█▎        | 154/1182 [00:00<00:00, 1531.62it/s]Loading weights:  26%|██▌       | 308/1182 [00:00<00:00, 885.67it/s] Loading weights:  35%|███▍      | 412/1182 [00:00<00:01, 725.60it/s]Loading weights:  42%|████▏     | 494/1182 [00:00<00:00, 728.17it/s]Loading weights:  48%|████▊     | 573/1182 [00:00<00:00, 712.93it/s]Loading weights:  55%|█████▌    | 652/1182 [00:00<00:00, 723.38it/s]Loading weights:  62%|██████▏   | 727/1182 [00:00<00:00, 712.49it/s]Loading weights:  68%|██████▊   | 806/1182 [00:01<00:00, 733.84it/s]Loading weights:  75%|███████▍  | 881/1182 [00:01<00:00, 734.08it/s]Loading weights:  81%|████████  | 956/1182 [00:01<00:00, 733.27it/s]Loading weights:  88%|████████▊ | 1036/1182 [00:01<00:00, 727.21it/s]Loading weights:  94%|█████████▍| 1110/1182 [00:01<00:00, 686.43it/s]Loading weights: 100%|██████████| 1182/1182 [00:01<00:00, 743.69it/s]
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/transformers/models/grounding_dino/processing_grounding_dino.py:95: FutureWarning: The key `labels` is will return integer ids in `GroundingDinoProcessor.post_process_grounded_object_detection` output since v4.51.0. Use `text_labels` instead to retrieve string object names.
+  warnings.warn(self.message, FutureWarning)
+Loading weights:   0%|          | 0/978 [00:00<?, ?it/s]Loading weights:   7%|▋         | 68/978 [00:00<00:01, 679.90it/s]Loading weights:  15%|█▍        | 144/978 [00:00<00:01, 687.08it/s]Loading weights:  24%|██▎       | 230/978 [00:00<00:01, 737.81it/s]Loading weights:  31%|███       | 304/978 [00:00<00:00, 701.45it/s]Loading weights:  39%|███▉      | 380/978 [00:00<00:00, 718.31it/s]Loading weights:  47%|████▋     | 455/978 [00:00<00:00, 725.47it/s]Loading weights:  54%|█████▍    | 528/978 [00:00<00:00, 717.07it/s]Loading weights:  61%|██████▏   | 600/978 [00:00<00:00, 704.77it/s]Loading weights:  69%|██████▊   | 671/978 [00:00<00:00, 703.16it/s]Loading weights:  76%|███████▌  | 742/978 [00:01<00:00, 704.38it/s]Loading weights:  83%|████████▎ | 813/978 [00:01<00:00, 703.30it/s]Loading weights:  90%|█████████ | 884/978 [00:01<00:00, 677.82it/s]Loading weights:  97%|█████████▋| 952/978 [00:01<00:00, 652.68it/s]Loading weights: 100%|██████████| 978/978 [00:01<00:00, 698.54it/s]
+device=cuda detector=IDEA-Research/grounding-dino-base@unknown segmenter=facebook/sam2.1-hiera-large alt_detector=IDEA-Research/grounding-dino-tiny@unknown
+method A: 50 sessions in 44.4s
+method D: 50 sessions in 35.3s
+
+method       detect   bbone  encode  decode dec_boxes    total_ms  speedup identical   stale
+A               200       0     196     196      1079     43251.2    1.00x    100.0%    0.0%
+D               157     157     143     143       709     34183.9    1.27x    100.0%    0.0%
+
+mean latency per turn kind (ms)
+kind                     A           D
+add_category         222.1       224.9
+count                220.3        53.5
+edit_image           223.6       227.9
+filter               218.0        82.2
+initial              215.9       219.2
+model_change         190.5       192.8
+switch_back          223.6       177.7
+switch_image         216.6       214.9
+threshold            203.2        42.2
+
+wrote /scratch/jc14141/cachevision/results/final/cap_40_lru/turns.csv and summary.json
+== cap_40_cost  (22:50:45)
+preloaded 57 images in 0.3s
+Loading weights:   0%|          | 0/1182 [00:00<?, ?it/s]Loading weights:  51%|█████     | 603/1182 [00:00<00:00, 6029.29it/s]Loading weights: 100%|██████████| 1182/1182 [00:00<00:00, 6021.48it/s]
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/transformers/models/grounding_dino/processing_grounding_dino.py:95: FutureWarning: The key `labels` is will return integer ids in `GroundingDinoProcessor.post_process_grounded_object_detection` output since v4.51.0. Use `text_labels` instead to retrieve string object names.
+  warnings.warn(self.message, FutureWarning)
+Loading weights:   0%|          | 0/978 [00:00<?, ?it/s]Loading weights:  59%|█████▊    | 574/978 [00:00<00:00, 5712.75it/s]Loading weights: 100%|██████████| 978/978 [00:00<00:00, 5442.51it/s]
+device=cuda detector=IDEA-Research/grounding-dino-base@unknown segmenter=facebook/sam2.1-hiera-large alt_detector=IDEA-Research/grounding-dino-tiny@unknown
+method A: 50 sessions in 44.4s
+method D: 50 sessions in 35.2s
+
+method       detect   bbone  encode  decode dec_boxes    total_ms  speedup identical   stale
+A               200       0     196     196      1079     43311.3    1.00x    100.0%    0.0%
+D               157     157     139     143       709     34076.4    1.27x    100.0%    0.0%
+
+mean latency per turn kind (ms)
+kind                     A           D
+add_category         222.5       223.2
+count                220.4        53.0
+edit_image           224.4       228.5
+filter               218.5        82.3
+initial              215.9       219.6
+model_change         190.4       189.7
+switch_back          224.9       178.0
+switch_image         216.7       216.1
+threshold            203.7        40.6
+
+wrote /scratch/jc14141/cachevision/results/final/cap_40_cost/turns.csv and summary.json
+== cap_80_lru  (22:52:25)
+preloaded 57 images in 0.4s
+Loading weights:   0%|          | 0/1182 [00:00<?, ?it/s]Loading weights:  51%|█████     | 599/1182 [00:00<00:00, 5984.24it/s]Loading weights: 100%|██████████| 1182/1182 [00:00<00:00, 5875.91it/s]
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/transformers/models/grounding_dino/processing_grounding_dino.py:95: FutureWarning: The key `labels` is will return integer ids in `GroundingDinoProcessor.post_process_grounded_object_detection` output since v4.51.0. Use `text_labels` instead to retrieve string object names.
+  warnings.warn(self.message, FutureWarning)
+Loading weights:   0%|          | 0/978 [00:00<?, ?it/s]Loading weights:  64%|██████▍   | 630/978 [00:00<00:00, 6295.98it/s]Loading weights: 100%|██████████| 978/978 [00:00<00:00, 6142.91it/s]
+device=cuda detector=IDEA-Research/grounding-dino-base@unknown segmenter=facebook/sam2.1-hiera-large alt_detector=IDEA-Research/grounding-dino-tiny@unknown
+method A: 50 sessions in 44.7s
+method D: 50 sessions in 35.3s
+
+method       detect   bbone  encode  decode dec_boxes    total_ms  speedup identical   stale
+A               200       0     196     196      1079     43556.0    1.00x    100.0%    0.0%
+D               157     157     141     143       709     34202.8    1.27x    100.0%    0.0%
+
+mean latency per turn kind (ms)
+kind                     A           D
+add_category         224.0       225.5
+count                223.1        53.1
+edit_image           225.1       228.6
+filter               219.4        82.2
+initial              216.9       219.9
+model_change         191.6       189.5
+switch_back          225.4       177.8
+switch_image         218.7       215.8
+threshold            204.4        41.0
+
+wrote /scratch/jc14141/cachevision/results/final/cap_80_lru/turns.csv and summary.json
+== cap_80_cost  (22:54:07)
+preloaded 57 images in 0.3s
+Loading weights:   0%|          | 0/1182 [00:00<?, ?it/s]Loading weights:  52%|█████▏    | 610/1182 [00:00<00:00, 6078.73it/s]Loading weights: 100%|██████████| 1182/1182 [00:00<00:00, 5711.35it/s]
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/transformers/models/grounding_dino/processing_grounding_dino.py:95: FutureWarning: The key `labels` is will return integer ids in `GroundingDinoProcessor.post_process_grounded_object_detection` output since v4.51.0. Use `text_labels` instead to retrieve string object names.
+  warnings.warn(self.message, FutureWarning)
+Loading weights:   0%|          | 0/978 [00:00<?, ?it/s]Loading weights:  64%|██████▍   | 627/978 [00:00<00:00, 6261.36it/s]Loading weights: 100%|██████████| 978/978 [00:00<00:00, 6180.25it/s]
+device=cuda detector=IDEA-Research/grounding-dino-base@unknown segmenter=facebook/sam2.1-hiera-large alt_detector=IDEA-Research/grounding-dino-tiny@unknown
+method A: 50 sessions in 44.5s
+method D: 50 sessions in 34.9s
+
+method       detect   bbone  encode  decode dec_boxes    total_ms  speedup identical   stale
+A               200       0     196     196      1079     43356.0    1.00x    100.0%    0.0%
+D               157     157     134     143       709     33836.3    1.28x    100.0%    0.0%
+
+mean latency per turn kind (ms)
+kind                     A           D
+add_category         222.4       221.9
+count                221.7        53.3
+edit_image           224.2       227.8
+filter               218.6        82.2
+initial              216.6       218.2
+model_change         190.4       185.3
+switch_back          224.3       177.5
+switch_image         216.5       215.2
+threshold            203.9        38.7
+
+wrote /scratch/jc14141/cachevision/results/final/cap_80_cost/turns.csv and summary.json
+== cap_160_lru  (22:55:48)
+preloaded 57 images in 0.3s
+Loading weights:   0%|          | 0/1182 [00:00<?, ?it/s]Loading weights:  52%|█████▏    | 616/1182 [00:00<00:00, 6158.71it/s]Loading weights: 100%|██████████| 1182/1182 [00:00<00:00, 6070.45it/s]
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/transformers/models/grounding_dino/processing_grounding_dino.py:95: FutureWarning: The key `labels` is will return integer ids in `GroundingDinoProcessor.post_process_grounded_object_detection` output since v4.51.0. Use `text_labels` instead to retrieve string object names.
+  warnings.warn(self.message, FutureWarning)
+Loading weights:   0%|          | 0/978 [00:00<?, ?it/s]Loading weights:  61%|██████    | 594/978 [00:00<00:00, 5937.44it/s]Loading weights: 100%|██████████| 978/978 [00:00<00:00, 5965.10it/s]
+device=cuda detector=IDEA-Research/grounding-dino-base@unknown segmenter=facebook/sam2.1-hiera-large alt_detector=IDEA-Research/grounding-dino-tiny@unknown
+method A: 50 sessions in 44.5s
+method D: 50 sessions in 35.0s
+
+method       detect   bbone  encode  decode dec_boxes    total_ms  speedup identical   stale
+A               200       0     196     196      1079     43374.4    1.00x    100.0%    0.0%
+D               157     155     138     143       709     33909.3    1.28x    100.0%    0.0%
+
+mean latency per turn kind (ms)
+kind                     A           D
+add_category         222.4       221.1
+count                222.5        53.2
+edit_image           225.1       228.5
+filter               219.1        82.3
+initial              216.0       219.3
+model_change         190.1       185.6
+switch_back          224.9       177.7
+switch_image         217.4       215.7
+threshold            204.2        40.7
+
+wrote /scratch/jc14141/cachevision/results/final/cap_160_lru/turns.csv and summary.json
+== cap_160_cost  (22:57:28)
+preloaded 57 images in 0.4s
+Loading weights:   0%|          | 0/1182 [00:00<?, ?it/s]Loading weights:  50%|█████     | 593/1182 [00:00<00:00, 5926.11it/s]Loading weights: 100%|██████████| 1182/1182 [00:00<00:00, 5579.50it/s]
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/transformers/models/grounding_dino/processing_grounding_dino.py:95: FutureWarning: The key `labels` is will return integer ids in `GroundingDinoProcessor.post_process_grounded_object_detection` output since v4.51.0. Use `text_labels` instead to retrieve string object names.
+  warnings.warn(self.message, FutureWarning)
+Loading weights:   0%|          | 0/978 [00:00<?, ?it/s]Loading weights:  81%|████████  | 792/978 [00:00<00:00, 7874.85it/s]Loading weights: 100%|██████████| 978/978 [00:00<00:00, 7266.40it/s]
+device=cuda detector=IDEA-Research/grounding-dino-base@unknown segmenter=facebook/sam2.1-hiera-large alt_detector=IDEA-Research/grounding-dino-tiny@unknown
+method A: 50 sessions in 44.2s
+method D: 50 sessions in 32.7s
+
+method       detect   bbone  encode  decode dec_boxes    total_ms  speedup identical   stale
+A               200       0     196     196      1079     43056.7    1.00x    100.0%    0.0%
+D               157     155      80     143       709     31598.4    1.36x    100.0%    0.0%
+
+mean latency per turn kind (ms)
+kind                     A           D
+add_category         221.2       194.5
+count                219.3        53.1
+edit_image           223.0       228.1
+filter               216.9        82.0
+initial              214.8       217.8
+model_change         188.9       154.8
+switch_back          222.9       177.5
+switch_image         215.0       214.2
+threshold            202.9        12.2
+
+wrote /scratch/jc14141/cachevision/results/final/cap_160_cost/turns.csv and summary.json
+== cap_320_lru  (22:59:06)
+preloaded 57 images in 0.4s
+Loading weights:   0%|          | 0/1182 [00:00<?, ?it/s]Loading weights: 100%|██████████| 1182/1182 [00:00<00:00, 12040.54it/s]
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/transformers/models/grounding_dino/processing_grounding_dino.py:95: FutureWarning: The key `labels` is will return integer ids in `GroundingDinoProcessor.post_process_grounded_object_detection` output since v4.51.0. Use `text_labels` instead to retrieve string object names.
+  warnings.warn(self.message, FutureWarning)
+Loading weights:   0%|          | 0/978 [00:00<?, ?it/s]Loading weights:  62%|██████▏   | 608/978 [00:00<00:00, 6076.86it/s]Loading weights: 100%|██████████| 978/978 [00:00<00:00, 6057.77it/s]
+device=cuda detector=IDEA-Research/grounding-dino-base@unknown segmenter=facebook/sam2.1-hiera-large alt_detector=IDEA-Research/grounding-dino-tiny@unknown
+method A: 50 sessions in 44.6s
+method D: 50 sessions in 30.0s
+
+method       detect   bbone  encode  decode dec_boxes    total_ms  speedup identical   stale
+A               200       0     196     196      1079     43473.0    1.00x    100.0%    0.0%
+D               157     120      70     143       709     28938.1    1.50x    100.0%    0.0%
+
+mean latency per turn kind (ms)
+kind                     A           D
+add_category         223.2       139.8
+count                222.1        53.1
+edit_image           224.9       229.1
+filter               219.2        82.2
+initial              216.8       218.4
+model_change         191.1       155.9
+switch_back          224.7       177.5
+switch_image         217.7       216.3
+threshold            204.8        12.2
+
+wrote /scratch/jc14141/cachevision/results/final/cap_320_lru/turns.csv and summary.json
+== cap_320_cost  (23:00:42)
+preloaded 57 images in 0.3s
+Loading weights:   0%|          | 0/1182 [00:00<?, ?it/s]Loading weights:  51%|█████▏    | 607/1182 [00:00<00:00, 6048.99it/s]Loading weights: 100%|██████████| 1182/1182 [00:00<00:00, 6072.00it/s]
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/transformers/models/grounding_dino/processing_grounding_dino.py:95: FutureWarning: The key `labels` is will return integer ids in `GroundingDinoProcessor.post_process_grounded_object_detection` output since v4.51.0. Use `text_labels` instead to retrieve string object names.
+  warnings.warn(self.message, FutureWarning)
+Loading weights:   0%|          | 0/978 [00:00<?, ?it/s]Loading weights:  60%|██████    | 588/978 [00:00<00:00, 5866.49it/s]Loading weights: 100%|██████████| 978/978 [00:00<00:00, 5564.44it/s]
+device=cuda detector=IDEA-Research/grounding-dino-base@unknown segmenter=facebook/sam2.1-hiera-large alt_detector=IDEA-Research/grounding-dino-tiny@unknown
+method A: 50 sessions in 44.2s
+method D: 50 sessions in 30.7s
+
+method       detect   bbone  encode  decode dec_boxes    total_ms  speedup identical   stale
+A               200       0     196     196      1079     43125.9    1.00x    100.0%    0.0%
+D               157     133      68     143       709     29590.1    1.46x    100.0%    0.0%
+
+mean latency per turn kind (ms)
+kind                     A           D
+add_category         221.3       155.8
+count                219.6        53.0
+edit_image           222.9       227.2
+filter               217.6        82.0
+initial              215.2       216.5
+model_change         189.6       155.0
+switch_back          223.3       177.2
+switch_image         215.7       215.0
+threshold            203.2        12.3
+
+wrote /scratch/jc14141/cachevision/results/final/cap_320_cost/turns.csv and summary.json
+== cap_640_lru  (23:02:18)
+preloaded 57 images in 0.3s
+Loading weights:   0%|          | 0/1182 [00:00<?, ?it/s]Loading weights:  50%|█████     | 594/1182 [00:00<00:00, 5937.00it/s]Loading weights: 100%|██████████| 1182/1182 [00:00<00:00, 5730.27it/s]
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/transformers/models/grounding_dino/processing_grounding_dino.py:95: FutureWarning: The key `labels` is will return integer ids in `GroundingDinoProcessor.post_process_grounded_object_detection` output since v4.51.0. Use `text_labels` instead to retrieve string object names.
+  warnings.warn(self.message, FutureWarning)
+Loading weights:   0%|          | 0/978 [00:00<?, ?it/s]Loading weights:  60%|█████▉    | 583/978 [00:00<00:00, 5804.10it/s]Loading weights: 100%|██████████| 978/978 [00:00<00:00, 5636.57it/s]
+device=cuda detector=IDEA-Research/grounding-dino-base@unknown segmenter=facebook/sam2.1-hiera-large alt_detector=IDEA-Research/grounding-dino-tiny@unknown
+method A: 50 sessions in 44.3s
+method D: 50 sessions in 29.8s
+
+method       detect   bbone  encode  decode dec_boxes    total_ms  speedup identical   stale
+A               200       0     196     196      1079     43157.0    1.00x    100.0%    0.0%
+D               157     120      68     143       709     28711.1    1.50x    100.0%    0.0%
+
+mean latency per turn kind (ms)
+kind                     A           D
+add_category         221.6       137.5
+count                220.9        53.2
+edit_image           222.9       228.3
+filter               218.1        81.9
+initial              215.2       217.0
+model_change         189.1       155.1
+switch_back          223.6       177.1
+switch_image         215.3       214.8
+threshold            202.7        12.2
+
+wrote /scratch/jc14141/cachevision/results/final/cap_640_lru/turns.csv and summary.json
+== cap_640_cost  (23:03:53)
+preloaded 57 images in 0.4s
+Loading weights:   0%|          | 0/1182 [00:00<?, ?it/s]Loading weights:  37%|███▋      | 442/1182 [00:00<00:00, 4416.29it/s]Loading weights:  75%|███████▍  | 884/1182 [00:00<00:00, 4389.24it/s]Loading weights: 100%|██████████| 1182/1182 [00:00<00:00, 4471.50it/s]
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/transformers/models/grounding_dino/processing_grounding_dino.py:95: FutureWarning: The key `labels` is will return integer ids in `GroundingDinoProcessor.post_process_grounded_object_detection` output since v4.51.0. Use `text_labels` instead to retrieve string object names.
+  warnings.warn(self.message, FutureWarning)
+Loading weights:   0%|          | 0/978 [00:00<?, ?it/s]Loading weights:  71%|███████▏  | 698/978 [00:00<00:00, 6966.75it/s]Loading weights: 100%|██████████| 978/978 [00:00<00:00, 6643.35it/s]
+device=cuda detector=IDEA-Research/grounding-dino-base@unknown segmenter=facebook/sam2.1-hiera-large alt_detector=IDEA-Research/grounding-dino-tiny@unknown
+method A: 50 sessions in 44.6s
+method D: 50 sessions in 30.2s
+
+method       detect   bbone  encode  decode dec_boxes    total_ms  speedup identical   stale
+A               200       0     196     196      1079     43455.7    1.00x    100.0%    0.0%
+D               157     123      68     143       709     29109.9    1.49x    100.0%    0.0%
+
+mean latency per turn kind (ms)
+kind                     A           D
+add_category         223.3       143.0
+count                221.4        53.7
+edit_image           225.4       229.2
+filter               219.1        82.3
+initial              216.5       218.2
+model_change         191.3       155.6
+switch_back          225.1       178.3
+switch_image         217.3       216.8
+threshold            204.4        12.3
+
+wrote /scratch/jc14141/cachevision/results/final/cap_640_cost/turns.csv and summary.json
+== cap_80_cost_tiered  (23:05:30)
+preloaded 57 images in 0.4s
+Loading weights:   0%|          | 0/1182 [00:00<?, ?it/s]Loading weights:  54%|█████▍    | 642/1182 [00:00<00:00, 6413.90it/s]Loading weights: 100%|██████████| 1182/1182 [00:00<00:00, 6192.22it/s]
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/transformers/models/grounding_dino/processing_grounding_dino.py:95: FutureWarning: The key `labels` is will return integer ids in `GroundingDinoProcessor.post_process_grounded_object_detection` output since v4.51.0. Use `text_labels` instead to retrieve string object names.
+  warnings.warn(self.message, FutureWarning)
+Loading weights:   0%|          | 0/978 [00:00<?, ?it/s]Loading weights:  62%|██████▏   | 606/978 [00:00<00:00, 6050.12it/s]Loading weights: 100%|██████████| 978/978 [00:00<00:00, 6011.40it/s]
+device=cuda detector=IDEA-Research/grounding-dino-base@unknown segmenter=facebook/sam2.1-hiera-large alt_detector=IDEA-Research/grounding-dino-tiny@unknown
+method A: 50 sessions in 44.3s
+method D: 50 sessions in 32.3s
+
+method       detect   bbone  encode  decode dec_boxes    total_ms  speedup identical   stale
+A               200       0     196     196      1079     43160.2    1.00x    100.0%    0.0%
+D               157     120      68     143       709     31170.6    1.38x    100.0%    0.0%
+
+mean latency per turn kind (ms)
+kind                     A           D
+add_category         221.3       159.3
+count                220.2        54.6
+edit_image           223.3       238.7
+filter               217.7        87.0
+initial              215.2       231.6
+model_change         189.6       160.0
+switch_back          223.5       186.9
+switch_image         216.8       230.4
+threshold            203.3        15.3
+
+wrote /scratch/jc14141/cachevision/results/final/cap_80_cost_tiered/turns.csv and summary.json
+== cap_160_cost_tiered  (23:07:08)
+preloaded 57 images in 0.4s
+Loading weights:   0%|          | 0/1182 [00:00<?, ?it/s]Loading weights:  56%|█████▌    | 662/1182 [00:00<00:00, 6618.13it/s]Loading weights: 100%|██████████| 1182/1182 [00:00<00:00, 6279.49it/s]
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/transformers/models/grounding_dino/processing_grounding_dino.py:95: FutureWarning: The key `labels` is will return integer ids in `GroundingDinoProcessor.post_process_grounded_object_detection` output since v4.51.0. Use `text_labels` instead to retrieve string object names.
+  warnings.warn(self.message, FutureWarning)
+Loading weights:   0%|          | 0/978 [00:00<?, ?it/s]Loading weights:  61%|██████    | 593/978 [00:00<00:00, 5929.50it/s]Loading weights: 100%|██████████| 978/978 [00:00<00:00, 5862.53it/s]
+device=cuda detector=IDEA-Research/grounding-dino-base@unknown segmenter=facebook/sam2.1-hiera-large alt_detector=IDEA-Research/grounding-dino-tiny@unknown
+method A: 50 sessions in 44.2s
+method D: 50 sessions in 31.7s
+
+method       detect   bbone  encode  decode dec_boxes    total_ms  speedup identical   stale
+A               200       0     196     196      1079     43082.2    1.00x    100.0%    0.0%
+D               157     120      68     143       709     30631.5    1.41x    100.0%    0.0%
+
+mean latency per turn kind (ms)
+kind                     A           D
+add_category         221.2       153.6
+count                219.5        55.3
+edit_image           222.8       238.1
+filter               217.2        86.3
+initial              215.1       229.6
+model_change         189.1       155.2
+switch_back          223.0       186.4
+switch_image         215.0       228.5
+threshold            202.8        12.3
+
+wrote /scratch/jc14141/cachevision/results/final/cap_160_cost_tiered/turns.csv and summary.json
+== cap_unlimited  (23:08:46)
+preloaded 57 images in 0.3s
+Loading weights:   0%|          | 0/1182 [00:00<?, ?it/s]Loading weights:  35%|███▍      | 411/1182 [00:00<00:00, 4095.25it/s]Loading weights:  69%|██████▉   | 821/1182 [00:00<00:00, 4030.06it/s]Loading weights: 100%|██████████| 1182/1182 [00:00<00:00, 4043.79it/s]
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/transformers/models/grounding_dino/processing_grounding_dino.py:95: FutureWarning: The key `labels` is will return integer ids in `GroundingDinoProcessor.post_process_grounded_object_detection` output since v4.51.0. Use `text_labels` instead to retrieve string object names.
+  warnings.warn(self.message, FutureWarning)
+Loading weights:   0%|          | 0/978 [00:00<?, ?it/s]Loading weights:  71%|███████▏  | 697/978 [00:00<00:00, 6933.16it/s]Loading weights: 100%|██████████| 978/978 [00:00<00:00, 6508.50it/s]
+device=cuda detector=IDEA-Research/grounding-dino-base@unknown segmenter=facebook/sam2.1-hiera-large alt_detector=IDEA-Research/grounding-dino-tiny@unknown
+method A: 50 sessions in 44.5s
+method D: 50 sessions in 29.9s
+
+method       detect   bbone  encode  decode dec_boxes    total_ms  speedup identical   stale
+A               200       0     196     196      1079     43341.3    1.00x    100.0%    0.0%
+D               157     120      68     143       709     28832.1    1.50x    100.0%    0.0%
+
+mean latency per turn kind (ms)
+kind                     A           D
+add_category         222.6       138.1
+count                220.7        53.5
+edit_image           224.3       228.6
+filter               218.9        82.3
+initial              215.9       218.0
+model_change         191.0       155.9
+switch_back          224.2       177.6
+switch_image         217.1       215.6
+threshold            203.8        12.3
+
+wrote /scratch/jc14141/cachevision/results/final/cap_unlimited/turns.csv and summary.json
+
+finished at Thu Dec 10 23:10:21 UTC 2026; results in /scratch/jc14141/cachevision/results/final

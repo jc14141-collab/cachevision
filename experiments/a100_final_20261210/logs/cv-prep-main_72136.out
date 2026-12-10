@@ -1,0 +1,23 @@
+wrote 100 sessions to workloads/main.json; turn kinds: {'initial': 100, 'filter': 60, 'add_category': 100, 'count': 20, 'threshold': 40, 'switch_image': 20, 'switch_back': 20, 'edit_image': 20, 'model_change': 20}
+  workloads/main.json: 20/103 images
+  workloads/main.json: 40/103 images
+  workloads/main.json: 60/103 images
+  workloads/main.json: 80/103 images
+  workloads/main.json: 100/103 images
+  workloads/main.json: 103/103 images
+images for workloads/main.json ready in 13s
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]Fetching 10 files: 100%|██████████| 10/10 [00:00<00:00, 405.16it/s]
+model IDEA-Research/grounding-dino-base -> /scratch/jc14141/cachevision/hf_cache/hub/models--IDEA-Research--grounding-dino-base/snapshots/12bdfa3120f3e7ec7b434d90674b3396eccf88eb
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 545.55it/s]
+model IDEA-Research/grounding-dino-tiny -> /scratch/jc14141/cachevision/hf_cache/hub/models--IDEA-Research--grounding-dino-tiny/snapshots/a2bb814dd30d776dcf7e30523b00659f4f141c71
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 358.96it/s]
+model facebook/sam2.1-hiera-large -> /scratch/jc14141/cachevision/hf_cache/hub/models--facebook--sam2.1-hiera-large/snapshots/665f8e2ad61cf5f53d65644ff27c8ee525124610
+HF cache: /scratch/jc14141/cachevision/hf_cache
+ok test_exact_call_counts
+ok test_outputs_match_method_a
+ok test_turn_semantics
+ok test_d_threshold_turn_skips_detector
+ok test_eviction_policies
+ok test_tiered_get_returns_gpu_values
+main.json: 100 sessions, 50 in test
+main ready: /scratch/jc14141/cachevision/code/workloads/main.json

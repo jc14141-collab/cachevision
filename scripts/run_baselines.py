@@ -167,7 +167,12 @@ def run(args) -> None:
                             rec.inc("invalidated", ex.on_image_edit(e["image"]))
                         elif e["kind"] == "set_detector":
                             model_of[s.id] = e["model"]
-                            rec.inc("invalidated", ex.set_detector(get_detector(dets, e["model"])))
+                            # Cache keys carry the detector version, so the old model's entries stay
+                            # correct after a switch. Dropping them only reclaims memory; in a shared
+                            # cache it would also wipe the other sessions' still-valid results, so there
+                            # the switch is silent and eviction decides what goes.
+                            rec.inc("invalidated", ex.set_detector(get_detector(dets, e["model"]),
+                                                                   invalidate=not args.share_cache))
                     out = ex.run_turn(turn.plan, rec)
                     row: Dict[str, Any] = {"method": m, "session": s.id, "split": s.split, "turn": ti + 1,
                                            "kind": turn.kind,

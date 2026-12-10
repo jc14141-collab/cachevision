@@ -7,7 +7,9 @@ Finished runs that the report relies on. Each folder holds the raw outputs of `s
 | `baseline/a100_job67602/` | NYU HPC, A100-SXM4-40GB (job 67602, 2026-12-08) | `workloads/pilot.json` (30 sessions × 4 turns) | A, B, C | B 1.13×, C 1.64×; B and C match A on 100% of turns |
 | `colab_t4_20261209/main/` | Colab, Tesla T4 | `pilot5` (30 COCO images, 5 templates incl. edit/model) | A, B, C, Coarse, D, D-nosplit, D-noperbox | D 1.99×, 100% identical to A (min IoU 1.0); C 2.03× but stale on edit turns; Coarse 1.79× |
 | `colab_t4_20261209/quick/` | same | first 6 sessions | A, D, D-noperbox | sanity check before the main run |
-| `colab_t4_20261209/cap_*/` | same | `pilot5`, 6 sessions share one cache, interleaved | A, D | capacity/eviction study; see below |
+| `colab_t4_20261209/cap_*/` | same | `pilot5`, 6 sessions share one cache, interleaved | A, D | capacity/eviction study; see below (affected by the cross-session invalidation bug) |
+| `a100_final_20261210/main_rep{1,2,3}_*/` | NYU HPC, A100 (jobs 72213–72215) | `main.json` (100 COCO images, 5 templates; report uses the 50 test sessions = 200 turns) | all seven | **final table.** Test split, mean ± sd of 3 runs: A 43.46±0.32 s; C 1.90× but 10% stale; Coarse 1.70×; **D 1.87×, 100% identical**; D-nosplit 1.73×; D-noperbox 1.87×. Threshold turns: D 12 ms vs C 118 ms. `python scripts/analyze_final.py experiments/a100_final_20261210` |
+| `a100_final_20261210/capacity_crossinval/` | same (job 72216) | `main.json` test split, 6 sessions share one cache | A, D | superseded: a `model_change` in one session invalidated the other sessions' cached detections (fixed in `run_baselines.py`); kept for reference |
 
 The A100 run used the old workload and the old B (SAM2 features only). The final report table should come from one A100 run of all methods on `pilot5`/`main`; the T4 runs validate correctness and give relative numbers.
 
@@ -21,6 +23,8 @@ The A100 run used the old workload and the old B (SAM2 features only). The final
 | 320 MB | 1.56× | 1.61× | — |
 | 640 MB | 1.66× | 1.66× | — |
 | unlimited | 1.66× | | |
+
+Note: these T4 capacity runs, and the first A100 capacity run, were made before the fix for cross-session invalidation (a detector switch in one session dropped every session's detections from the shared cache), which lowers D's absolute speedup in every column.
 
 Under tight budgets cost-aware eviction beats LRU (the interleaved access pattern is LRU's worst case), and tiering reaches nearly the unlimited speedup at 80 MB. The 40/80/160 MB LRU/cost runs used code v3 (before the tiered-cache fix, which only affects `--tiered` runs); all other capacity runs used v3.1.
 
