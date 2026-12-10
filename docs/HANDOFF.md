@@ -92,10 +92,7 @@ sam2_features(content_hash, seg_version)
 每轮平均耗时（ms）：threshold 轮次 A 224，B 197，C 196。filter/count/switch_back 三类，C 几乎为 0。add_category 和 switch_image 三种方法都要 190–225。
 A100 上 GDINO 检测占总时间约 78%（20.8 s / 26.8 s）。
 
-### 3.2 Colab L4，GitHub 版代码（`experiments/baseline/l4_colab/`）
-A 53.6 s，B 1.12×，C 1.61×，全部 100% 一致。调用次数和 A100 相同。
-
-### 3.3 Colab T4，合并版代码，7 种方法（30 个会话，5 种模板：filter/threshold/switch/edit/model）
+### 3.2 Colab T4，合并版代码，7 种方法（30 个会话，5 种模板：filter/threshold/switch/edit/model）
 **这次运行用的是 fp16 解码，也就是 fp32 修复之前的代码。**
 
 | 方法 | 总耗时 | 与 A 一致 | 检测调用 | 说明 |
@@ -124,12 +121,12 @@ A 53.6 s，B 1.12×，C 1.61×，全部 100% 一致。调用次数和 A100 相�
 - add_category 轮次上 D 和 B/C 一样，因为 B 已经缓存了 GDINO 骨干特征。而 GDINO 的大部分时间花在文字编码、跨模态融合和解码头上，骨干特征只占 GDINO 时间的约 17%。所以“加类别”这一类，D 没有额外收益。
 - 关于 fp16 的问题：D 按框单独解码，A 整批解码。fp16 autocast 下 mask 结果会受同一批里有哪些框影响，所以出现了微小差异。修复方法是 SAM2 解码改用 fp32（见第 6 节）。**没有放宽一致性的容差**，因为 B 有一个真正过期的轮次（s018），它的 IoU 是 0.9984，和 fp16 造成的误差差不多大，一放宽就会把它也算成一致。
 
-### 3.4 冒烟测试和 GDINO 耗时拆分（Colab）
+### 3.3 冒烟测试和 GDINO 耗时拆分（Colab）
 - T4 fp32，GDINO-tiny：SAM2 编码器占 62%，GDINO 占 37%。GDINO 骨干只占 GDINO 时间的 17%。
 - L4/T4 用 bf16/fp16，GDINO-base：GDINO 约占 78%，SAM2 编码约占 19%。
 - 结论：只缓存骨干特征，对“加类别”帮助有限。D 的主要收益来自阈值复用、失效粒度和正确性。
 
-### 3.5 已知数据问题
+### 3.4 已知数据问题
 - 4 个会话第一轮检测到 0 个物体，还有不少会话只检测到 1–2 个。可能原因：COCO 类别名当提示词效果差（比如 `dining table`、`sports ball`），或者阈值 0.35 偏高。还没处理。
 - 结果里的检测器版本显示 `@unknown`。正式实验要用 `--gdino-revision <commit>` 固定版本。
 

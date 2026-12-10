@@ -46,7 +46,7 @@ sbatch --export=ALL,LIMIT=1,TAG=smoke hpc/run_baselines.sbatch      # 冒烟测�
 | GPU | 1 张，显存 ≥ 16 GB | GroundingDINO-base + SAM2.1-large 推理，batch=1 |
 | CPU | 4 个就够 | 单进程运行；CPU 部分（筛选、IoU 比较）总共约 30 ms |
 | 内存 | 32 GB | 模型权重约 2 GB，加上 30 张图片和 A 的参考输出（bit-pack 压缩后存储） |
-| 时间 | A100 上预计 5–10 分钟 | Colab L4 上三种方法的推理合计约 2.5 分钟，另加模型加载 |
+| 时间 | A100 上约 2 分钟 | 任务 67602：三种方法的推理合计约 69 s（A 27.4 s、B 24.3 s、C 16.9 s），另加模型加载 |
 | 网络 | 不需要 | 已设置 `HF_HUB_OFFLINE=1` 和 `TRANSFORMERS_OFFLINE=1`，所有文件都已预先下载 |
 
 ## 4. 运行环境
@@ -81,15 +81,15 @@ sbatch --export=ALL,LIMIT=1,TAG=smoke hpc/run_baselines.sbatch      # 冒烟测�
   - `turns.csv`：每一轮的明细
   - 一份任务集的副本
 
-## 7. 已有结果（Colab，NVIDIA L4）
+## 7. 已有结果（A100，任务 67602）
 
 | 方法 | 检测调用 | 编码调用 | 总耗时 | 加速比 | 与 A 一致 |
 |---|---|---|---|---|---|
-| A | 120 | 115 | 53.6 s | 1.00× | — |
-| B | 120 | 40 | 47.9 s | 1.12× | 100% |
-| C | 80 | 40 | 33.3 s | 1.61× | 100% |
+| A | 120 | 115 | 26.8 s | 1.00× | — |
+| B | 120 | 40 | 23.7 s | 1.13× | 100% |
+| C | 80 | 40 | 16.4 s | 1.64× | 100% |
 
-报告需要 A100 上的计时数据，所以要在 HPC 上重跑。
+原始输出见 `experiments/baseline/a100_job67602/`。
 
 ## 8. 当前卡住的原因
 

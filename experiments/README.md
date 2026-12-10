@@ -5,7 +5,6 @@ Finished runs that the report relies on. Each folder holds the raw outputs of `s
 | Folder | Hardware | Workload | Methods | Result |
 |---|---|---|---|---|
 | `baseline/a100_job67602/` | NYU HPC, A100-SXM4-40GB (job 67602, 2026-12-08) | `workloads/pilot.json` (30 sessions × 4 turns) | A, B, C | B 1.13×, C 1.64×; B and C match A on 100% of turns |
-| `baseline/l4_colab/` | Colab, NVIDIA L4 | same | A, B, C | B 1.12×, C 1.61×; same call counts as A100 |
 | `colab_t4_20261209/main/` | Colab, Tesla T4 | `pilot5` (30 COCO images, 5 templates incl. edit/model) | A, B, C, Coarse, D, D-nosplit, D-noperbox | D 1.99×, 100% identical to A (min IoU 1.0); C 2.03× but stale on edit turns; Coarse 1.79× |
 | `colab_t4_20261209/quick/` | same | first 6 sessions | A, D, D-noperbox | sanity check before the main run |
 | `colab_t4_20261209/cap_*/` | same | `pilot5`, 6 sessions share one cache, interleaved | A, D | capacity/eviction study; see below |
