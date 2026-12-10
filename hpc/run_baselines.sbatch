@@ -1,15 +1,15 @@
 #!/bin/bash
-# Run methods A/B/C/Coarse/D on one A100. Submit from the code/ directory:
-#   sbatch hpc/run_baselines.sbatch                                    # full pilot
+# Run all methods (A, B, C, Coarse, D and the two D ablations) on one A100. Submit from code/:
+#   sbatch hpc/run_baselines.sbatch                                    # full pilot5 (run hpc/prepare_pilot5.sh first)
 #   sbatch --export=ALL,LIMIT=3 hpc/run_baselines.sbatch               # quick try: 3 sessions
 #   sbatch --export=ALL,WORKLOAD=workloads/pilot.json,TAG=v2 hpc/run_baselines.sbatch
 #SBATCH --job-name=cachevision-baselines
 #SBATCH --account=csci_ga_3033-2026fa
 #SBATCH --partition=c12m85-a100-1
 #SBATCH --gres=gpu:1
-#SBATCH --cpus-per-task=8
-#SBATCH --mem=64GB
-#SBATCH --time=02:00:00
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=32GB
+#SBATCH --time=01:00:00
 #SBATCH --output=logs/%x_%j.out
 
 set -eo pipefail
@@ -18,8 +18,8 @@ source hpc/env.sh
 check_env_settings
 module purge >/dev/null 2>&1 || true
 
-WORKLOAD="${WORKLOAD:-workloads/pilot.json}"
-METHODS="${METHODS:-A,B,C,Coarse,D}"
+WORKLOAD="${WORKLOAD:-workloads/pilot5.json}"
+METHODS="${METHODS:-A,B,C,Coarse,D,D-nosplit,D-noperbox}"
 LIMIT="${LIMIT:-0}"
 TAG="${TAG:-$(basename "$WORKLOAD" .json)_real}"
 OUT="$WORK_ROOT/results/${TAG}_${SLURM_JOB_ID:-local}"
