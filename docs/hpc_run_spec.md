@@ -105,3 +105,16 @@ GPU 节点开机失败，任务一直跑不起来：
 - 已排除的原因：代码、Python 环境、资源申请大小、账号、提交方式。节点开机发生在任务执行之前，空任务也会失败。
 
 需要 HPC 检查 `c12m85-a100-1` 分区云节点的开机过程：新开机的节点一直没有向 slurmctld 报到。
+
+## 9. 在 Jupyter 终端里提交任务：一定要用 `hpc/submit.sh`
+
+OnDemand 的 Jupyter 会话本身也是一个 Slurm 作业，它的终端里带着 `SLURM_GET_USER_ENV=1` 和 `SLURM_EXPORT_ENV=NONE`。直接用 `sbatch --export=ALL` 提交，这两个变量会被带进新任务。计算节点看到它们，就会在启动任务前先加载一遍用户的登录环境；刚开机的 GPU 节点经常在这一步失败，Slurm 报 `user env retrieval failed requeued held`，任务在 CF 和 PD 之间来回切换，始终进不了 R（任务 72007、72022、72154–72156、72168–72170 都是这样）。
+
+解决办法：提交时去掉这两个变量。`hpc/submit.sh` 已经做好了，用法和 `sbatch` 完全一样：
+
+```bash
+bash hpc/submit.sh --account=csci_ga_3033-2026fa --partition=c12m85-a100-1 --gres=gpu:1 \
+  --cpus-per-task=4 --mem=32G --time=00:30:00 hpc/run_baselines.sbatch
+```
+
+最终实验一条命令提交：`bash hpc/submit_final.sh`（3 次重复的主实验，加上一个容量实验任务）。
