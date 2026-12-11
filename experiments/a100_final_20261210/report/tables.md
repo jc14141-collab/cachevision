@@ -46,18 +46,18 @@ Per-kind means above, reweighted; the other kinds keep their workload proportion
 
 ## 4. Capacity / eviction (D speedup over A; 6 sessions interleaved, shared cache)
 
-**Caveat:** this run predates the fix for cross-session invalidation (a detector switch in one session dropped every session's cached detections, about 27 extra detector calls per run). All budgets carry the same extra cost, so policies compare fairly, but absolute speedups are low.
+Run `capacity/` (job 72400), after the cross-session invalidation fix. The budget covers both cached image features, SAM2 embeddings and the GroundingDINO image backbone; detector outputs are never evicted.
 
-| GPU feature budget | LRU | Cost-aware | Cost-aware + CPU tier | SAM encodes (LRU / cost / tiered) |
-|---|---|---|---|---|
-| 40 MB | 1.27× | 1.27× | — | 143 / 139 / — |
-| 80 MB | 1.27× | 1.28× | 1.38× | 141 / 134 / 68 |
-| 160 MB | 1.28× | 1.36× | 1.41× | 138 / 80 / 68 |
-| 320 MB | 1.50× | 1.46× | — | 70 / 68 / — |
-| 640 MB | 1.50× | 1.49× | — | 68 / 68 / — |
-| unlimited | 1.50× | | | 68 |
+| GPU feature budget | LRU | Cost-aware | Cost-aware + CPU tier | SAM encodes (LRU / cost / tiered) | GDINO backbone hits (LRU / cost / tiered) |
+|---|---|---|---|---|---|
+| 40 MB | 1.48× | 1.49× | — | 141 / 133 / — | 0 / 0 / — |
+| 80 MB | 1.49× | 1.52× | 1.70× | 138 / 126 / 68 | 1 / 1 / 51 |
+| 160 MB | 1.51× | 1.61× | 1.72× | 132 / 84 / 68 | 3 / 3 / 51 |
+| 320 MB | 1.79× | 1.73× | — | 77 / 68 / — | 37 / 22 / — |
+| 640 MB | 1.89× | 1.87× | — | 68 / 68 / — | 51 / 49 / — |
+| unlimited | 1.90× | | | 68 | 51 |
 
-D matches A on 100% of turns in every capacity run.
+D matches A on 100% of turns in every capacity run. Cost-aware eviction scores an entry by recompute time per byte. The GroundingDINO backbone features are large, so they score low and are evicted first even though each costs ~66 ms to recompute; at 320 MB this makes cost-aware slower than LRU despite fewer SAM2 encodes.
 
 ## Figures
 

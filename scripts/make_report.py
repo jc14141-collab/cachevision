@@ -13,7 +13,9 @@ OUT = os.path.join(ROOT, "report")
 METHODS = ["A", "B", "C", "Coarse", "D", "D-nosplit", "D-noperbox"]
 KINDS = ["initial", "filter", "add_category", "count", "threshold", "switch_image", "switch_back",
          "edit_image", "model_change"]
+# the fixed rerun (capacity/) if present, else the first run (capacity_crossinval/)
 CAP_DIR = next(iter(sorted(glob.glob(os.path.join(ROOT, "capacity*")))), None)
+PRE_FIX = bool(CAP_DIR) and "crossinval" in CAP_DIR
 
 
 def identical(r):
@@ -57,6 +59,7 @@ def load_capacity():
                      "A_s": d["A"]["turn_total_ms"] / 1000, "D_s": d["D"]["turn_total_ms"] / 1000,
                      "speedup": d["A"]["turn_total_ms"] / d["D"]["turn_total_ms"],
                      "sam_encode_calls": int(d["D"]["sam_encode_calls"]),
+                     "gdino_backbone_hits": int(d["D"]["detect_backbone_hits"]),
                      "evictions": int(d["D"]["evictions"]), "demotions": int(d["D"].get("demotions", 0)),
                      "tier_transfer_ms": d["D"].get("tier_transfer_ms", 0.0),
                      "identical_pct": d["D"]["identical_turns_pct"]})
@@ -138,21 +141,31 @@ def main():
         L.append(f"| {r[0]} | {r[1]}× | {r[2]}× | {r[3]} |")
     if cap:
         L.append("\n## 4. Capacity / eviction (D speedup over A; 6 sessions interleaved, shared cache)\n")
-        L.append("**Caveat:** this run predates the fix for cross-session invalidation (a detector switch in "
-                 "one session dropped every session's cached detections, about 27 extra detector calls per run). "
-                 "All budgets carry the same extra cost, so policies compare fairly, but absolute speedups are low.\n")
-        L.append("| GPU feature budget | LRU | Cost-aware | Cost-aware + CPU tier | SAM encodes (LRU / cost / tiered) |")
-        L.append("|---|---|---|---|---|")
+        if PRE_FIX:
+            L.append("**Caveat:** this run predates the fix for cross-session invalidation (a detector switch in "
+                     "one session dropped every session's cached detections, about 27 extra detector calls per run). "
+                     "All budgets carry the same extra cost, so policies compare fairly, but absolute speedups are low.\n")
+        else:
+            L.append(f"Run `{os.path.basename(CAP_DIR)}/` (job 72400), after the cross-session invalidation fix. "
+                     "The budget covers both cached image features, SAM2 embeddings and the GroundingDINO image "
+                     "backbone; detector outputs are never evicted.\n")
+        L.append("| GPU feature budget | LRU | Cost-aware | Cost-aware + CPU tier | SAM encodes (LRU / cost / tiered) | GDINO backbone hits (LRU / cost / tiered) |")
+        L.append("|---|---|---|---|---|---|")
         by = {(r["budget_mb"], r["policy"]): r for r in cap}
         for b in sorted({r["budget_mb"] for r in cap if r["budget_mb"]}):
             cell = lambda p: f"{by[(b, p)]['speedup']:.2f}×" if (b, p) in by else "—"
             enc = " / ".join(str(by[(b, p)]["sam_encode_calls"]) if (b, p) in by else "—"
                              for p in ("lru", "cost", "cost_tiered"))
-            L.append(f"| {b} MB | {cell('lru')} | {cell('cost')} | {cell('cost_tiered')} | {enc} |")
+            bb = " / ".join(str(by[(b, p)]["gdino_backbone_hits"]) if (b, p) in by else "—"
+                            for p in ("lru", "cost", "cost_tiered"))
+            L.append(f"| {b} MB | {cell('lru')} | {cell('cost')} | {cell('cost_tiered')} | {enc} | {bb} |")
         u = by.get((None, "unlimited"))
         if u:
-            L.append(f"| unlimited | {u['speedup']:.2f}× | | | {u['sam_encode_calls']} |")
-        L.append("\nD matches A on 100% of turns in every capacity run.\n")
+            L.append(f"| unlimited | {u['speedup']:.2f}× | | | {u['sam_encode_calls']} | {u['gdino_backbone_hits']} |")
+        L.append("\nD matches A on 100% of turns in every capacity run. Cost-aware eviction scores an entry by "
+                 "recompute time per byte. The GroundingDINO backbone features are large, so they score low and are "
+                 "evicted first even though each costs ~66 ms to recompute; at 320 MB this makes cost-aware slower "
+                 "than LRU despite fewer SAM2 encodes.\n")
     L.append("## Figures\n\n- `fig1_per_kind.png`: latency per turn kind, A / C / Coarse / D\n"
              "- `fig2_ablation.png`: total time of each method\n- `fig3_capacity.png`: speedup vs GPU feature budget\n")
     open(os.path.join(OUT, "tables.md"), "w").write("\n".join(L))
@@ -245,8 +258,9 @@ def main():
         ax.yaxis.grid(True, **GRID)
         ax.set_axisbelow(True)
         ax.legend(frameon=False, fontsize=8, loc="lower right")
-        fig.text(0.01, 0.01, "Run before the cross-session invalidation fix: absolute speedups are understated.",
-                 fontsize=7, color="#555555")
+        if PRE_FIX:
+            fig.text(0.01, 0.01, "Run before the cross-session invalidation fix: absolute speedups are understated.",
+                     fontsize=7, color="#555555")
         save(fig, "fig3_capacity")
     print("figures written to", OUT)
 
