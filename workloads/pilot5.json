@@ -1,0 +1,4849 @@
+{
+ "meta": {
+  "source": "coco_val2017",
+  "seed": 0,
+  "n_sessions": 30,
+  "templates": [
+   "filter",
+   "threshold",
+   "switch",
+   "edit",
+   "model"
+  ],
+  "box_threshold": 0.35,
+  "box_threshold_low": 0.25,
+  "text_threshold": 0.25
+ },
+ "sessions": [
+  {
+   "id": "s000",
+   "split": "dev",
+   "template": "filter",
+   "image": "coco:289415",
+   "categories": [
+    "pizza",
+    "person"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every pizza in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:289415",
+        "categories": [
+         "pizza"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:289415",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "filter",
+     "text": "Keep only the 2 leftmost pizza.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:289415",
+        "categories": [
+         "pizza"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:289415",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "seg"
+        ]
+       }
+      ],
+      "output": "top"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also add every person.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:289415",
+        "categories": [
+         "pizza",
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:289415",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "pizza"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "person"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       }
+      ],
+      "output": "all"
+     }
+    },
+    {
+     "kind": "count",
+     "text": "How many objects are selected now?",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:289415",
+        "categories": [
+         "pizza",
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:289415",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "pizza"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "person"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       },
+       {
+        "id": "n",
+        "op": "count",
+        "inputs": [
+         "all"
+        ]
+       }
+      ],
+      "output": "n"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s001",
+   "split": "dev",
+   "template": "threshold",
+   "image": "coco:24610",
+   "categories": [
+    "book",
+    "backpack"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every book in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:24610",
+        "categories": [
+         "book"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:24610",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "threshold",
+     "text": "Lower the detection threshold a little; some book were missed.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:24610",
+        "categories": [
+         "book"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:24610",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every backpack.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:24610",
+        "categories": [
+         "book",
+         "backpack"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:24610",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "filter",
+     "text": "Keep only the 3 most confident objects.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:24610",
+        "categories": [
+         "book",
+         "backpack"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:24610",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "best",
+        "op": "top_k",
+        "k": 3,
+        "by": "score",
+        "order": "desc",
+        "inputs": [
+         "seg"
+        ]
+       }
+      ],
+      "output": "best"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s002",
+   "split": "dev",
+   "template": "switch",
+   "image": "coco:45550",
+   "categories": [
+    "person",
+    "bowl"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every person in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:45550",
+        "categories": [
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:45550",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every bowl.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:45550",
+        "categories": [
+         "person",
+         "bowl"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:45550",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "switch_image",
+     "text": "Do the same on another image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:294350",
+        "categories": [
+         "person",
+         "bowl"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:294350",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "switch_back",
+     "text": "Go back to the first image and keep only the 2 leftmost person plus every bowl.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:45550",
+        "categories": [
+         "person",
+         "bowl"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:45550",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "person"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "bowl"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       }
+      ],
+      "output": "all"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s003",
+   "split": "dev",
+   "template": "edit",
+   "image": "coco:156643",
+   "categories": [
+    "person",
+    "dining table"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every person in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:156643",
+        "categories": [
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:156643",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every dining table.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:156643",
+        "categories": [
+         "person",
+         "dining table"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:156643",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "edit_image",
+     "text": "(The image was brightened.) Segment them again.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:156643",
+        "categories": [
+         "person",
+         "dining table"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:156643",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     },
+     "events": [
+      {
+       "kind": "edit_image",
+       "image": "coco:156643",
+       "edit": "brightness"
+      }
+     ]
+    },
+    {
+     "kind": "filter",
+     "text": "Keep only the 2 leftmost person plus every dining table.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:156643",
+        "categories": [
+         "person",
+         "dining table"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:156643",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "person"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "dining table"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       }
+      ],
+      "output": "all"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s004",
+   "split": "dev",
+   "template": "model",
+   "image": "coco:498709",
+   "categories": [
+    "car",
+    "motorcycle"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every car in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:498709",
+        "categories": [
+         "car"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:498709",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every motorcycle.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:498709",
+        "categories": [
+         "car",
+         "motorcycle"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:498709",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "model_change",
+     "text": "(The detector was replaced.) Segment them again.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:498709",
+        "categories": [
+         "car",
+         "motorcycle"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:498709",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     },
+     "events": [
+      {
+       "kind": "set_detector",
+       "model": "alt"
+      }
+     ]
+    },
+    {
+     "kind": "threshold",
+     "text": "Lower the detection threshold a little.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:498709",
+        "categories": [
+         "car",
+         "motorcycle"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:498709",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s005",
+   "split": "dev",
+   "template": "filter",
+   "image": "coco:211120",
+   "categories": [
+    "teddy bear",
+    "bowl"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every teddy bear in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:211120",
+        "categories": [
+         "teddy bear"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:211120",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "filter",
+     "text": "Keep only the 2 leftmost teddy bear.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:211120",
+        "categories": [
+         "teddy bear"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:211120",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "seg"
+        ]
+       }
+      ],
+      "output": "top"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also add every bowl.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:211120",
+        "categories": [
+         "teddy bear",
+         "bowl"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:211120",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "teddy bear"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "bowl"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       }
+      ],
+      "output": "all"
+     }
+    },
+    {
+     "kind": "count",
+     "text": "How many objects are selected now?",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:211120",
+        "categories": [
+         "teddy bear",
+         "bowl"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:211120",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "teddy bear"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "bowl"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       },
+       {
+        "id": "n",
+        "op": "count",
+        "inputs": [
+         "all"
+        ]
+       }
+      ],
+      "output": "n"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s006",
+   "split": "dev",
+   "template": "threshold",
+   "image": "coco:206027",
+   "categories": [
+    "bottle",
+    "dining table"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every bottle in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:206027",
+        "categories": [
+         "bottle"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:206027",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "threshold",
+     "text": "Lower the detection threshold a little; some bottle were missed.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:206027",
+        "categories": [
+         "bottle"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:206027",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every dining table.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:206027",
+        "categories": [
+         "bottle",
+         "dining table"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:206027",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "filter",
+     "text": "Keep only the 3 most confident objects.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:206027",
+        "categories": [
+         "bottle",
+         "dining table"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:206027",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "best",
+        "op": "top_k",
+        "k": 3,
+        "by": "score",
+        "order": "desc",
+        "inputs": [
+         "seg"
+        ]
+       }
+      ],
+      "output": "best"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s007",
+   "split": "dev",
+   "template": "switch",
+   "image": "coco:319369",
+   "categories": [
+    "person",
+    "umbrella"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every person in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:319369",
+        "categories": [
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:319369",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every umbrella.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:319369",
+        "categories": [
+         "person",
+         "umbrella"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:319369",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "switch_image",
+     "text": "Do the same on another image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:286553",
+        "categories": [
+         "person",
+         "umbrella"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:286553",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "switch_back",
+     "text": "Go back to the first image and keep only the 2 leftmost person plus every umbrella.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:319369",
+        "categories": [
+         "person",
+         "umbrella"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:319369",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "person"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "umbrella"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       }
+      ],
+      "output": "all"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s008",
+   "split": "dev",
+   "template": "edit",
+   "image": "coco:551660",
+   "categories": [
+    "broccoli",
+    "apple"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every broccoli in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:551660",
+        "categories": [
+         "broccoli"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:551660",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every apple.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:551660",
+        "categories": [
+         "broccoli",
+         "apple"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:551660",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "edit_image",
+     "text": "(The image was brightened.) Segment them again.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:551660",
+        "categories": [
+         "broccoli",
+         "apple"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:551660",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     },
+     "events": [
+      {
+       "kind": "edit_image",
+       "image": "coco:551660",
+       "edit": "brightness"
+      }
+     ]
+    },
+    {
+     "kind": "filter",
+     "text": "Keep only the 2 leftmost broccoli plus every apple.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:551660",
+        "categories": [
+         "broccoli",
+         "apple"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:551660",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "broccoli"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "apple"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       }
+      ],
+      "output": "all"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s009",
+   "split": "dev",
+   "template": "model",
+   "image": "coco:463918",
+   "categories": [
+    "person",
+    "couch"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every person in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:463918",
+        "categories": [
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:463918",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every couch.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:463918",
+        "categories": [
+         "person",
+         "couch"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:463918",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "model_change",
+     "text": "(The detector was replaced.) Segment them again.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:463918",
+        "categories": [
+         "person",
+         "couch"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:463918",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     },
+     "events": [
+      {
+       "kind": "set_detector",
+       "model": "alt"
+      }
+     ]
+    },
+    {
+     "kind": "threshold",
+     "text": "Lower the detection threshold a little.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:463918",
+        "categories": [
+         "person",
+         "couch"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:463918",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s010",
+   "split": "dev",
+   "template": "filter",
+   "image": "coco:486438",
+   "categories": [
+    "donut",
+    "person"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every donut in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:486438",
+        "categories": [
+         "donut"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:486438",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "filter",
+     "text": "Keep only the 2 leftmost donut.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:486438",
+        "categories": [
+         "donut"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:486438",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "seg"
+        ]
+       }
+      ],
+      "output": "top"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also add every person.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:486438",
+        "categories": [
+         "donut",
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:486438",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "donut"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "person"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       }
+      ],
+      "output": "all"
+     }
+    },
+    {
+     "kind": "count",
+     "text": "How many objects are selected now?",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:486438",
+        "categories": [
+         "donut",
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:486438",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "donut"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "person"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       },
+       {
+        "id": "n",
+        "op": "count",
+        "inputs": [
+         "all"
+        ]
+       }
+      ],
+      "output": "n"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s011",
+   "split": "dev",
+   "template": "threshold",
+   "image": "coco:215114",
+   "categories": [
+    "bottle",
+    "person"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every bottle in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:215114",
+        "categories": [
+         "bottle"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:215114",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "threshold",
+     "text": "Lower the detection threshold a little; some bottle were missed.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:215114",
+        "categories": [
+         "bottle"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:215114",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every person.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:215114",
+        "categories": [
+         "bottle",
+         "person"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:215114",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "filter",
+     "text": "Keep only the 3 most confident objects.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:215114",
+        "categories": [
+         "bottle",
+         "person"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:215114",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "best",
+        "op": "top_k",
+        "k": 3,
+        "by": "score",
+        "order": "desc",
+        "inputs": [
+         "seg"
+        ]
+       }
+      ],
+      "output": "best"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s012",
+   "split": "dev",
+   "template": "switch",
+   "image": "coco:286553",
+   "categories": [
+    "cup",
+    "bottle"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every cup in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:286553",
+        "categories": [
+         "cup"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:286553",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every bottle.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:286553",
+        "categories": [
+         "cup",
+         "bottle"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:286553",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "switch_image",
+     "text": "Do the same on another image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:156643",
+        "categories": [
+         "cup",
+         "bottle"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:156643",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "switch_back",
+     "text": "Go back to the first image and keep only the 2 leftmost cup plus every bottle.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:286553",
+        "categories": [
+         "cup",
+         "bottle"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:286553",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "cup"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "bottle"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       }
+      ],
+      "output": "all"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s013",
+   "split": "dev",
+   "template": "edit",
+   "image": "coco:351810",
+   "categories": [
+    "suitcase",
+    "backpack"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every suitcase in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:351810",
+        "categories": [
+         "suitcase"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:351810",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every backpack.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:351810",
+        "categories": [
+         "suitcase",
+         "backpack"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:351810",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "edit_image",
+     "text": "(The image was brightened.) Segment them again.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:351810",
+        "categories": [
+         "suitcase",
+         "backpack"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:351810",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     },
+     "events": [
+      {
+       "kind": "edit_image",
+       "image": "coco:351810",
+       "edit": "brightness"
+      }
+     ]
+    },
+    {
+     "kind": "filter",
+     "text": "Keep only the 2 leftmost suitcase plus every backpack.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:351810",
+        "categories": [
+         "suitcase",
+         "backpack"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:351810",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "suitcase"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "backpack"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       }
+      ],
+      "output": "all"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s014",
+   "split": "dev",
+   "template": "model",
+   "image": "coco:281693",
+   "categories": [
+    "airplane",
+    "truck"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every airplane in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:281693",
+        "categories": [
+         "airplane"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:281693",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every truck.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:281693",
+        "categories": [
+         "airplane",
+         "truck"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:281693",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "model_change",
+     "text": "(The detector was replaced.) Segment them again.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:281693",
+        "categories": [
+         "airplane",
+         "truck"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:281693",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     },
+     "events": [
+      {
+       "kind": "set_detector",
+       "model": "alt"
+      }
+     ]
+    },
+    {
+     "kind": "threshold",
+     "text": "Lower the detection threshold a little.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:281693",
+        "categories": [
+         "airplane",
+         "truck"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:281693",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s015",
+   "split": "test",
+   "template": "filter",
+   "image": "coco:181816",
+   "categories": [
+    "potted plant",
+    "car"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every potted plant in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:181816",
+        "categories": [
+         "potted plant"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:181816",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "filter",
+     "text": "Keep only the 2 leftmost potted plant.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:181816",
+        "categories": [
+         "potted plant"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:181816",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "seg"
+        ]
+       }
+      ],
+      "output": "top"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also add every car.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:181816",
+        "categories": [
+         "potted plant",
+         "car"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:181816",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "potted plant"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "car"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       }
+      ],
+      "output": "all"
+     }
+    },
+    {
+     "kind": "count",
+     "text": "How many objects are selected now?",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:181816",
+        "categories": [
+         "potted plant",
+         "car"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:181816",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "potted plant"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "car"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       },
+       {
+        "id": "n",
+        "op": "count",
+        "inputs": [
+         "all"
+        ]
+       }
+      ],
+      "output": "n"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s016",
+   "split": "test",
+   "template": "threshold",
+   "image": "coco:99810",
+   "categories": [
+    "donut",
+    "chair"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every donut in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:99810",
+        "categories": [
+         "donut"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:99810",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "threshold",
+     "text": "Lower the detection threshold a little; some donut were missed.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:99810",
+        "categories": [
+         "donut"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:99810",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every chair.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:99810",
+        "categories": [
+         "donut",
+         "chair"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:99810",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "filter",
+     "text": "Keep only the 3 most confident objects.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:99810",
+        "categories": [
+         "donut",
+         "chair"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:99810",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "best",
+        "op": "top_k",
+        "k": 3,
+        "by": "score",
+        "order": "desc",
+        "inputs": [
+         "seg"
+        ]
+       }
+      ],
+      "output": "best"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s017",
+   "split": "test",
+   "template": "switch",
+   "image": "coco:229997",
+   "categories": [
+    "bird",
+    "bear"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every bird in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:229997",
+        "categories": [
+         "bird"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:229997",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every bear.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:229997",
+        "categories": [
+         "bird",
+         "bear"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:229997",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "switch_image",
+     "text": "Do the same on another image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:542625",
+        "categories": [
+         "bird",
+         "bear"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:542625",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "switch_back",
+     "text": "Go back to the first image and keep only the 2 leftmost bird plus every bear.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:229997",
+        "categories": [
+         "bird",
+         "bear"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:229997",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "bird"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "bear"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       }
+      ],
+      "output": "all"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s018",
+   "split": "test",
+   "template": "edit",
+   "image": "coco:214200",
+   "categories": [
+    "car",
+    "stop sign"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every car in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:214200",
+        "categories": [
+         "car"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:214200",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every stop sign.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:214200",
+        "categories": [
+         "car",
+         "stop sign"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:214200",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "edit_image",
+     "text": "(The image was brightened.) Segment them again.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:214200",
+        "categories": [
+         "car",
+         "stop sign"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:214200",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     },
+     "events": [
+      {
+       "kind": "edit_image",
+       "image": "coco:214200",
+       "edit": "brightness"
+      }
+     ]
+    },
+    {
+     "kind": "filter",
+     "text": "Keep only the 2 leftmost car plus every stop sign.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:214200",
+        "categories": [
+         "car",
+         "stop sign"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:214200",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "car"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "stop sign"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       }
+      ],
+      "output": "all"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s019",
+   "split": "test",
+   "template": "model",
+   "image": "coco:228214",
+   "categories": [
+    "person",
+    "umbrella"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every person in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:228214",
+        "categories": [
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:228214",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every umbrella.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:228214",
+        "categories": [
+         "person",
+         "umbrella"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:228214",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "model_change",
+     "text": "(The detector was replaced.) Segment them again.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:228214",
+        "categories": [
+         "person",
+         "umbrella"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:228214",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     },
+     "events": [
+      {
+       "kind": "set_detector",
+       "model": "alt"
+      }
+     ]
+    },
+    {
+     "kind": "threshold",
+     "text": "Lower the detection threshold a little.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:228214",
+        "categories": [
+         "person",
+         "umbrella"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:228214",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s020",
+   "split": "test",
+   "template": "filter",
+   "image": "coco:193743",
+   "categories": [
+    "person",
+    "tennis racket"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every person in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:193743",
+        "categories": [
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:193743",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "filter",
+     "text": "Keep only the 2 leftmost person.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:193743",
+        "categories": [
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:193743",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "seg"
+        ]
+       }
+      ],
+      "output": "top"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also add every tennis racket.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:193743",
+        "categories": [
+         "person",
+         "tennis racket"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:193743",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "person"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "tennis racket"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       }
+      ],
+      "output": "all"
+     }
+    },
+    {
+     "kind": "count",
+     "text": "How many objects are selected now?",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:193743",
+        "categories": [
+         "person",
+         "tennis racket"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:193743",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "person"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "tennis racket"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       },
+       {
+        "id": "n",
+        "op": "count",
+        "inputs": [
+         "all"
+        ]
+       }
+      ],
+      "output": "n"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s021",
+   "split": "test",
+   "template": "threshold",
+   "image": "coco:548506",
+   "categories": [
+    "apple",
+    "banana"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every apple in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:548506",
+        "categories": [
+         "apple"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:548506",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "threshold",
+     "text": "Lower the detection threshold a little; some apple were missed.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:548506",
+        "categories": [
+         "apple"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:548506",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every banana.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:548506",
+        "categories": [
+         "apple",
+         "banana"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:548506",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "filter",
+     "text": "Keep only the 3 most confident objects.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:548506",
+        "categories": [
+         "apple",
+         "banana"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:548506",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "best",
+        "op": "top_k",
+        "k": 3,
+        "by": "score",
+        "order": "desc",
+        "inputs": [
+         "seg"
+        ]
+       }
+      ],
+      "output": "best"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s022",
+   "split": "test",
+   "template": "switch",
+   "image": "coco:468501",
+   "categories": [
+    "person",
+    "couch"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every person in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:468501",
+        "categories": [
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:468501",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every couch.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:468501",
+        "categories": [
+         "person",
+         "couch"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:468501",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "switch_image",
+     "text": "Do the same on another image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:463918",
+        "categories": [
+         "person",
+         "couch"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:463918",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "switch_back",
+     "text": "Go back to the first image and keep only the 2 leftmost person plus every couch.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:468501",
+        "categories": [
+         "person",
+         "couch"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:468501",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "person"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "couch"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       }
+      ],
+      "output": "all"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s023",
+   "split": "test",
+   "template": "edit",
+   "image": "coco:514797",
+   "categories": [
+    "person",
+    "kite"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every person in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:514797",
+        "categories": [
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:514797",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every kite.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:514797",
+        "categories": [
+         "person",
+         "kite"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:514797",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "edit_image",
+     "text": "(The image was brightened.) Segment them again.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:514797",
+        "categories": [
+         "person",
+         "kite"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:514797",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     },
+     "events": [
+      {
+       "kind": "edit_image",
+       "image": "coco:514797",
+       "edit": "brightness"
+      }
+     ]
+    },
+    {
+     "kind": "filter",
+     "text": "Keep only the 2 leftmost person plus every kite.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:514797",
+        "categories": [
+         "person",
+         "kite"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:514797",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "person"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "kite"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       }
+      ],
+      "output": "all"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s024",
+   "split": "test",
+   "template": "model",
+   "image": "coco:332901",
+   "categories": [
+    "sheep",
+    "person"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every sheep in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:332901",
+        "categories": [
+         "sheep"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:332901",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every person.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:332901",
+        "categories": [
+         "sheep",
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:332901",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "model_change",
+     "text": "(The detector was replaced.) Segment them again.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:332901",
+        "categories": [
+         "sheep",
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:332901",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     },
+     "events": [
+      {
+       "kind": "set_detector",
+       "model": "alt"
+      }
+     ]
+    },
+    {
+     "kind": "threshold",
+     "text": "Lower the detection threshold a little.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:332901",
+        "categories": [
+         "sheep",
+         "person"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:332901",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s025",
+   "split": "test",
+   "template": "filter",
+   "image": "coco:323496",
+   "categories": [
+    "person",
+    "bench"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every person in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:323496",
+        "categories": [
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:323496",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "filter",
+     "text": "Keep only the 2 leftmost person.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:323496",
+        "categories": [
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:323496",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "seg"
+        ]
+       }
+      ],
+      "output": "top"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also add every bench.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:323496",
+        "categories": [
+         "person",
+         "bench"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:323496",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "person"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "bench"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       }
+      ],
+      "output": "all"
+     }
+    },
+    {
+     "kind": "count",
+     "text": "How many objects are selected now?",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:323496",
+        "categories": [
+         "person",
+         "bench"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:323496",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "person"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "bench"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       },
+       {
+        "id": "n",
+        "op": "count",
+        "inputs": [
+         "all"
+        ]
+       }
+      ],
+      "output": "n"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s026",
+   "split": "test",
+   "template": "threshold",
+   "image": "coco:406417",
+   "categories": [
+    "person",
+    "tie"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every person in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:406417",
+        "categories": [
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:406417",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "threshold",
+     "text": "Lower the detection threshold a little; some person were missed.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:406417",
+        "categories": [
+         "person"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:406417",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every tie.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:406417",
+        "categories": [
+         "person",
+         "tie"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:406417",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "filter",
+     "text": "Keep only the 3 most confident objects.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:406417",
+        "categories": [
+         "person",
+         "tie"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:406417",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "best",
+        "op": "top_k",
+        "k": 3,
+        "by": "score",
+        "order": "desc",
+        "inputs": [
+         "seg"
+        ]
+       }
+      ],
+      "output": "best"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s027",
+   "split": "test",
+   "template": "switch",
+   "image": "coco:554579",
+   "categories": [
+    "person",
+    "dog"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every person in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:554579",
+        "categories": [
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:554579",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every dog.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:554579",
+        "categories": [
+         "person",
+         "dog"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:554579",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "switch_image",
+     "text": "Do the same on another image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:509403",
+        "categories": [
+         "person",
+         "dog"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:509403",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "switch_back",
+     "text": "Go back to the first image and keep only the 2 leftmost person plus every dog.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:554579",
+        "categories": [
+         "person",
+         "dog"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:554579",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "person"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "dog"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       }
+      ],
+      "output": "all"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s028",
+   "split": "test",
+   "template": "edit",
+   "image": "coco:294350",
+   "categories": [
+    "person",
+    "bowl"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every person in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:294350",
+        "categories": [
+         "person"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:294350",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every bowl.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:294350",
+        "categories": [
+         "person",
+         "bowl"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:294350",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "edit_image",
+     "text": "(The image was brightened.) Segment them again.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:294350",
+        "categories": [
+         "person",
+         "bowl"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:294350",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     },
+     "events": [
+      {
+       "kind": "edit_image",
+       "image": "coco:294350",
+       "edit": "brightness"
+      }
+     ]
+    },
+    {
+     "kind": "filter",
+     "text": "Keep only the 2 leftmost person plus every bowl.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:294350",
+        "categories": [
+         "person",
+         "bowl"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:294350",
+        "inputs": [
+         "det"
+        ]
+       },
+       {
+        "id": "sel_main",
+        "op": "select",
+        "labels": [
+         "person"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "top",
+        "op": "top_k",
+        "k": 2,
+        "by": "x_min",
+        "order": "asc",
+        "inputs": [
+         "sel_main"
+        ]
+       },
+       {
+        "id": "sel_extra",
+        "op": "select",
+        "labels": [
+         "bowl"
+        ],
+        "inputs": [
+         "seg"
+        ]
+       },
+       {
+        "id": "all",
+        "op": "union",
+        "inputs": [
+         "top",
+         "sel_extra"
+        ]
+       }
+      ],
+      "output": "all"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s029",
+   "split": "test",
+   "template": "model",
+   "image": "coco:125062",
+   "categories": [
+    "book",
+    "teddy bear"
+   ],
+   "turns": [
+    {
+     "kind": "initial",
+     "text": "Segment every book in the image.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:125062",
+        "categories": [
+         "book"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:125062",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "add_category",
+     "text": "Also segment every teddy bear.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:125062",
+        "categories": [
+         "book",
+         "teddy bear"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:125062",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    },
+    {
+     "kind": "model_change",
+     "text": "(The detector was replaced.) Segment them again.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:125062",
+        "categories": [
+         "book",
+         "teddy bear"
+        ],
+        "box_threshold": 0.35,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:125062",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     },
+     "events": [
+      {
+       "kind": "set_detector",
+       "model": "alt"
+      }
+     ]
+    },
+    {
+     "kind": "threshold",
+     "text": "Lower the detection threshold a little.",
+     "plan": {
+      "ops": [
+       {
+        "id": "det",
+        "op": "detect",
+        "image": "coco:125062",
+        "categories": [
+         "book",
+         "teddy bear"
+        ],
+        "box_threshold": 0.25,
+        "text_threshold": 0.25
+       },
+       {
+        "id": "seg",
+        "op": "segment",
+        "image": "coco:125062",
+        "inputs": [
+         "det"
+        ]
+       }
+      ],
+      "output": "seg"
+     }
+    }
+   ]
+  }
+ ]
+}
