@@ -1,0 +1,21 @@
+{
+ "planner": "Qwen/Qwen2.5-3B-Instruct",
+ "turns": 200,
+ "plan_valid_pct": 99.5,
+ "plan_exact_pct": 78.0,
+ "mean_plan_ms": 5792.4,
+ "methods": {
+  "C": {
+   "task_ok_pct": 74.5,
+   "mean_exec_ms": 117.4,
+   "mean_e2e_ms": 5909.8,
+   "planning_share_pct": 98.0
+  },
+  "D": {
+   "task_ok_pct": 83.0,
+   "mean_exec_ms": 118.9,
+   "mean_e2e_ms": 5911.4,
+   "planning_share_pct": 98.0
+  }
+ }
+}

@@ -1,0 +1,38 @@
+GPU 0: NVIDIA A100-SXM4-40GB (UUID: GPU-6e4bcf44-82ff-bc47-b01b-904677cc9ac9)
+Loading weights:   0%|          | 0/1182 [00:00<?, ?it/s]Loading weights:  10%|█         | 121/1182 [00:00<00:00, 1113.12it/s]Loading weights:  20%|█▉        | 233/1182 [00:00<00:00, 1037.82it/s]Loading weights:  29%|██▊       | 337/1182 [00:00<00:00, 936.73it/s] Loading weights:  37%|███▋      | 432/1182 [00:00<00:00, 799.91it/s]Loading weights:  44%|████▎     | 515/1182 [00:00<00:00, 764.80it/s]Loading weights:  50%|█████     | 593/1182 [00:00<00:00, 736.07it/s]Loading weights:  57%|█████▋    | 668/1182 [00:00<00:00, 727.84it/s]Loading weights:  64%|██████▍   | 754/1182 [00:00<00:00, 762.90it/s]Loading weights:  70%|███████   | 831/1182 [00:01<00:00, 746.74it/s]Loading weights:  77%|███████▋  | 909/1182 [00:01<00:00, 741.73it/s]Loading weights:  83%|████████▎ | 984/1182 [00:01<00:00, 719.18it/s]Loading weights:  89%|████████▉ | 1057/1182 [00:01<00:00, 709.40it/s]Loading weights:  96%|█████████▌| 1129/1182 [00:01<00:00, 637.79it/s]Loading weights: 100%|██████████| 1182/1182 [00:01<00:00, 745.70it/s]
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+/scratch/jc14141/cachevision/miniforge3/envs/cv/lib/python3.11/site-packages/transformers/models/grounding_dino/processing_grounding_dino.py:95: FutureWarning: The key `labels` is will return integer ids in `GroundingDinoProcessor.post_process_grounded_object_detection` output since v4.51.0. Use `text_labels` instead to retrieve string object names.
+  warnings.warn(self.message, FutureWarning)
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:  12%|█▏        | 52/434 [00:00<00:00, 402.56it/s]Loading weights:  21%|██▏       | 93/434 [00:00<00:01, 313.13it/s]Loading weights:  36%|███▌      | 155/434 [00:00<00:00, 422.51it/s]Loading weights:  47%|████▋     | 203/434 [00:00<00:00, 426.39it/s]Loading weights:  57%|█████▋    | 248/434 [00:00<00:00, 424.72it/s]Loading weights:  69%|██████▉   | 299/434 [00:00<00:00, 439.57it/s]Loading weights:  79%|███████▉  | 344/434 [00:00<00:00, 440.57it/s]Loading weights:  90%|████████▉ | 389/434 [00:00<00:00, 432.99it/s]Loading weights: 100%|██████████| 434/434 [00:01<00:00, 427.20it/s]
+planner=Qwen/Qwen2.5-3B-Instruct few-shot turns=8 eval sessions=50
+planned 200 turns in 1158.5s
+Loading weights:   0%|          | 0/978 [00:00<?, ?it/s]Loading weights:   6%|▌         | 59/978 [00:00<00:01, 468.37it/s]Loading weights:  13%|█▎        | 125/978 [00:00<00:01, 562.05it/s]Loading weights:  19%|█▊        | 183/978 [00:00<00:01, 430.12it/s]Loading weights:  25%|██▍       | 243/978 [00:00<00:01, 481.23it/s]Loading weights:  31%|███       | 300/978 [00:00<00:01, 505.19it/s]Loading weights:  36%|███▌      | 353/978 [00:00<00:01, 495.11it/s]Loading weights:  41%|████▏     | 405/978 [00:00<00:01, 373.63it/s]Loading weights:  46%|████▌     | 448/978 [00:01<00:01, 383.90it/s]Loading weights:  54%|█████▍    | 533/978 [00:01<00:00, 499.44it/s]Loading weights:  60%|██████    | 588/978 [00:01<00:00, 511.14it/s]Loading weights:  66%|██████▌   | 643/978 [00:01<00:00, 511.54it/s]Loading weights:  73%|███████▎  | 713/978 [00:01<00:00, 543.71it/s]Loading weights:  79%|███████▊  | 770/978 [00:01<00:00, 547.61it/s]Loading weights:  85%|████████▍ | 827/978 [00:01<00:00, 505.57it/s]Loading weights:  92%|█████████▏| 904/978 [00:01<00:00, 571.42it/s]Loading weights: 100%|██████████| 978/978 [00:01<00:00, 520.07it/s]
+  s057 turn 1: plan failed to execute: union of objects from different images is not supported
+  s062 turn 2: plan failed to execute: segment on coco:156643 got objects from coco:142620
+  s087 turn 2: plan failed to execute: union of objects from different images is not supported
+  s057 turn 1: plan failed to execute: union of objects from different images is not supported
+  s062 turn 2: plan failed to execute: segment on coco:156643 got objects from coco:142620
+  s087 turn 2: plan failed to execute: union of objects from different images is not supported
+{
+ "planner": "Qwen/Qwen2.5-3B-Instruct",
+ "turns": 200,
+ "plan_valid_pct": 99.5,
+ "plan_exact_pct": 78.0,
+ "mean_plan_ms": 5792.4,
+ "methods": {
+  "C": {
+   "task_ok_pct": 74.5,
+   "mean_exec_ms": 117.4,
+   "mean_e2e_ms": 5909.8,
+   "planning_share_pct": 98.0
+  },
+  "D": {
+   "task_ok_pct": 83.0,
+   "mean_exec_ms": 118.9,
+   "mean_e2e_ms": 5911.4,
+   "planning_share_pct": 98.0
+  }
+ }
+}
+wrote /scratch/jc14141/cachevision/results/e2e_main/e2e_turns.csv, plans.json, e2e_summary.json
