@@ -73,6 +73,9 @@ def agreement(ref, out) -> Dict[str, float]:
         same = int(ref == out)
         return {"same_count": same, "mean_iou": float(same), "min_iou": float(same), "label_match": float(same)}
     n_ref, n_out = len(ref), len(out)
+    if (ref.image, ref.height, ref.width) != (out.image, out.height, out.width):
+        # objects on a different picture (e.g. an LLM plan that picked the wrong image) never agree
+        return {"same_count": int(n_ref == n_out), "mean_iou": 0.0, "min_iou": 0.0, "label_match": 0.0}
     if n_ref == 0 and n_out == 0:
         return {"same_count": 1, "mean_iou": 1.0, "min_iou": 1.0, "label_match": 1.0}
     if n_ref == 0 or n_out == 0:

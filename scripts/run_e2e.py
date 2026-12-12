@@ -135,6 +135,13 @@ def main() -> None:
             hist.append((t.text, p.to_dict() if p is not None else t.plan.to_dict()))
         plans[s.id], infos[s.id] = ps, inf
     print(f"planned {sum(len(s.turns) for s in evals)} turns in {time.perf_counter() - t0:.1f}s")
+    # save the plans before executing them, so a later failure does not lose the (slow) planning
+    out_dir = args.out or os.path.join("results", f"e2e_{os.path.splitext(os.path.basename(args.workload))[0]}")
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "plans.json"), "w") as f:
+        json.dump({sid: [{"plan": p.to_dict() if p else None, "raw": inf["raw"], "error": inf["error"],
+                          "attempts": inf["attempts"], "plan_ms": inf["plan_ms"]}
+                         for p, inf in zip(plans[sid], infos[sid])] for sid in plans}, f, indent=1)
 
     # 2) gold reference outputs (gold plans, method A), then LLM plans under each method
     ref_ex = Executor(METHODS["A"], dets["main"], seg, images, mock=args.mock, sync=sync)
@@ -162,15 +169,10 @@ def main() -> None:
                 row[f"e2e_ms_{m}"] = round(info["plan_ms"] + exec_ms[m][s.id][i], 3)
             rows.append(row)
 
-    out_dir = args.out or os.path.join("results", f"e2e_{os.path.splitext(os.path.basename(args.workload))[0]}")
-    os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "e2e_turns.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
-    with open(os.path.join(out_dir, "plans.json"), "w") as f:
-        json.dump({sid: [{"plan": p.to_dict() if p else None, "raw": inf["raw"], "error": inf["error"]}
-                         for p, inf in zip(plans[sid], infos[sid])] for sid in plans}, f, indent=1)
 
     n = len(rows)
     mean = lambda k: float(np.mean([r[k] for r in rows]))
